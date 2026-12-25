@@ -21,59 +21,103 @@
     <texture name="bench_tex" type="2d" file="textures/bench.png"/>
     <texture name="wall_tex" type="2d" file="textures/wall.png"/>
     <texture name="floor_tex" type="2d" file="textures/floor.png"/>
-    <material name="bench" texture="bench_tex" texrepeat="6 6" reflectance="0.06" specular="0.18" shininess="0.25"/>
-    <material name="bench_edge" rgba="0.42 0.44 0.43 1" specular="0.2" shininess="0.2"/>
-    <material name="leg" rgba="0.55 0.57 0.58 1" specular="0.45" shininess="0.4"/>
-    <material name="wall" texture="wall_tex" texrepeat="3 2"/>
-    <material name="floor" texture="floor_tex" texrepeat="8 8" reflectance="0.03" specular="0.08" shininess="0.1"/>
-    <material name="window" rgba="0.62 0.74 0.82 0.35" specular="0.8" shininess="0.7" reflectance="0.2"/>
+    <material name="bench" texture="bench_tex" texrepeat="4 4" reflectance="0.08" specular="0.22" shininess="0.28"/>
+    <material name="bench_edge" rgba="0.18 0.19 0.19 1" specular="0.18" shininess="0.18"/>
+    <material name="leg" rgba="0.42 0.44 0.45 1" specular="0.5" shininess="0.45"/>
+    <material name="wall" texture="wall_tex" texrepeat="2 2"/>
+    <material name="floor" texture="floor_tex" texrepeat="6 6" reflectance="0.04" specular="0.1" shininess="0.12"/>
+    <material name="window" rgba="0.62 0.74 0.82 0.28" specular="0.8" shininess="0.7" reflectance="0.2"/>
+    <material name="outside" rgba="0.55 0.66 0.72 1" specular="0.05" shininess="0.05"/>
     <material name="frame" rgba="0.78 0.79 0.77 1" specular="0.2" shininess="0.2"/>
-    <material name="rack" rgba="0.16 0.17 0.18 1" specular="0.28" shininess="0.35"/>
+    <material name="baseboard" rgba="0.86 0.86 0.83 1" specular="0.12" shininess="0.12"/>
+    <material name="outlet" rgba="0.90 0.90 0.88 1" specular="0.2" shininess="0.2"/>
+    <material name="rack" rgba="0.27 0.34 0.40 1" specular="0.28" shininess="0.35"/>
+    <material name="rack_well" rgba="0.10 0.12 0.14 1" specular="0.12" shininess="0.15"/>
     <material name="holder" rgba="0.70 0.72 0.74 1" specular="0.75" shininess="0.65" reflectance="0.18"/>
     <material name="glass" rgba="0.78 0.88 0.92 0.32" specular="0.95" shininess="0.85" reflectance="0.22"/>
     <material name="cap" rgba="0.07 0.07 0.08 1" specular="0.35" shininess="0.3"/>
     <material name="amber" rgba="0.55 0.28 0.08 0.72" specular="0.7" shininess="0.55" reflectance="0.12"/>
     <material name="bottle_cap" rgba="0.12 0.12 0.13 1" specular="0.3" shininess="0.25"/>
+    <material name="label" rgba="0.93 0.90 0.78 1" specular="0.08" shininess="0.08"/>
     <material name="tray" rgba="0.75 0.77 0.78 1" specular="0.55" shininess="0.45" reflectance="0.1"/>
     <material name="paper" rgba="0.93 0.93 0.90 1" specular="0.05" shininess="0.05"/>
+    <material name="plastic" rgba="0.86 0.88 0.90 1" specular="0.35" shininess="0.3"/>
+    <material name="tip" rgba="0.78 0.84 0.88 0.7" specular="0.4" shininess="0.35"/>
+    <material name="cable" rgba="0.08 0.08 0.09 1" specular="0.15" shininess="0.15"/>
+    <material name="brick" rgba="0.16 0.16 0.17 1" specular="0.25" shininess="0.2"/>
+    <material name="plate" rgba="0.22 0.23 0.24 1" specular="0.4" shininess="0.35"/>
   </asset>
 
   <worldbody>
-    <light name="key" pos="0.15 -0.25 0.85" dir="0.05 0.2 -1" directional="true" castshadow="false" diffuse="0.45 0.44 0.42" specular="0.15 0.15 0.15"/>
-    <light name="fill" pos="-0.15 0.35 0.55" dir="0.2 -0.3 -1" directional="true" castshadow="false" diffuse="0.22 0.23 0.25"/>
-    <light name="rim" pos="0.45 0.15 0.40" dir="-0.4 -0.1 -0.6" directional="false" castshadow="false" diffuse="0.12 0.12 0.12"/>
+    <light name="key" pos="0.15 -0.25 0.85" dir="0.05 0.2 -1" directional="true" castshadow="false" diffuse="0.48 0.47 0.44" specular="0.16 0.16 0.16"/>
+    <light name="fill" pos="-0.15 0.35 0.55" dir="0.2 -0.3 -1" directional="true" castshadow="false" diffuse="0.24 0.25 0.27"/>
+    <light name="rim" pos="0.45 0.15 0.40" dir="-0.4 -0.1 -0.6" directional="false" castshadow="false" diffuse="0.14 0.14 0.14"/>
     <!-- Contact surface stays the bench top at z = 0. The plane is invisible; the table below is the picture. -->
     <geom name="bench" type="plane" size="0.7 0.5 0.05" rgba="0 0 0 0"/>
     <geom name="floor" type="plane" size="2.2 2.2 0.05" pos="0.1 0 -0.74" material="floor" contype="0" conaffinity="0"/>
-    <geom name="table_top" type="box" size="0.46 0.38 0.012" pos="0.14 0.02 -0.012" material="bench" contype="0" conaffinity="0"/>
-    <geom name="table_apron_front" type="box" size="0.46 0.012 0.035" pos="0.14 -0.348 -0.047" material="bench_edge" contype="0" conaffinity="0"/>
-    <geom name="table_apron_back" type="box" size="0.46 0.012 0.035" pos="0.14 0.388 -0.047" material="bench_edge" contype="0" conaffinity="0"/>
-    <geom name="table_apron_left" type="box" size="0.012 0.356 0.035" pos="-0.308 0.02 -0.047" material="bench_edge" contype="0" conaffinity="0"/>
-    <geom name="table_apron_right" type="box" size="0.012 0.356 0.035" pos="0.588 0.02 -0.047" material="bench_edge" contype="0" conaffinity="0"/>
-    <geom name="leg_fl" type="box" size="0.018 0.018 0.34" pos="-0.26 -0.30 -0.41" material="leg" contype="0" conaffinity="0"/>
-    <geom name="leg_fr" type="box" size="0.018 0.018 0.34" pos="0.54 -0.30 -0.41" material="leg" contype="0" conaffinity="0"/>
-    <geom name="leg_bl" type="box" size="0.018 0.018 0.34" pos="-0.26 0.34 -0.41" material="leg" contype="0" conaffinity="0"/>
-    <geom name="leg_br" type="box" size="0.018 0.018 0.34" pos="0.54 0.34 -0.41" material="leg" contype="0" conaffinity="0"/>
-    <geom name="back_wall" type="box" size="0.9 0.012 0.55" pos="0.12 0.46 0.20" material="wall" contype="0" conaffinity="0"/>
-    <geom name="side_wall" type="box" size="0.012 0.55 0.55" pos="-0.42 0.05 0.20" material="wall" contype="0" conaffinity="0"/>
-    <geom name="window_pane" type="box" size="0.16 0.004 0.12" pos="0.28 0.446 0.38" material="window" contype="0" conaffinity="0"/>
-    <geom name="window_frame_top" type="box" size="0.175 0.008 0.008" pos="0.28 0.444 0.508" material="frame" contype="0" conaffinity="0"/>
-    <geom name="window_frame_bot" type="box" size="0.175 0.008 0.008" pos="0.28 0.444 0.252" material="frame" contype="0" conaffinity="0"/>
-    <geom name="window_frame_left" type="box" size="0.008 0.008 0.128" pos="0.113 0.444 0.38" material="frame" contype="0" conaffinity="0"/>
-    <geom name="window_frame_right" type="box" size="0.008 0.008 0.128" pos="0.447 0.444 0.38" material="frame" contype="0" conaffinity="0"/>
+    <geom name="table_top" type="box" size="0.58 0.50 0.012" pos="0.12 0.00 -0.012" material="bench" contype="0" conaffinity="0"/>
+    <geom name="table_apron_front" type="box" size="0.58 0.012 0.035" pos="0.12 -0.488 -0.047" material="bench_edge" contype="0" conaffinity="0"/>
+    <geom name="table_apron_back" type="box" size="0.58 0.012 0.035" pos="0.12 0.488 -0.047" material="bench_edge" contype="0" conaffinity="0"/>
+    <geom name="table_apron_left" type="box" size="0.012 0.476 0.035" pos="-0.448 0.00 -0.047" material="bench_edge" contype="0" conaffinity="0"/>
+    <geom name="table_apron_right" type="box" size="0.012 0.476 0.035" pos="0.688 0.00 -0.047" material="bench_edge" contype="0" conaffinity="0"/>
+    <geom name="leg_fl" type="box" size="0.018 0.018 0.34" pos="-0.40 -0.44 -0.41" material="leg" contype="0" conaffinity="0"/>
+    <geom name="leg_fr" type="box" size="0.018 0.018 0.34" pos="0.64 -0.44 -0.41" material="leg" contype="0" conaffinity="0"/>
+    <geom name="leg_bl" type="box" size="0.018 0.018 0.34" pos="-0.40 0.44 -0.41" material="leg" contype="0" conaffinity="0"/>
+    <geom name="leg_br" type="box" size="0.018 0.018 0.34" pos="0.64 0.44 -0.41" material="leg" contype="0" conaffinity="0"/>
+    <geom name="back_wall" type="box" size="1.05 0.012 0.62" pos="0.12 0.58 0.22" material="wall" contype="0" conaffinity="0"/>
+    <geom name="side_wall" type="box" size="0.012 0.62 0.62" pos="-0.56 0.04 0.22" material="wall" contype="0" conaffinity="0"/>
+    <geom name="backsplash" type="box" size="0.58 0.008 0.045" pos="0.12 0.560 0.045" material="bench_edge" contype="0" conaffinity="0"/>
+    <geom name="baseboard_back" type="box" size="1.05 0.010 0.035" pos="0.12 0.558 -0.705" material="baseboard" contype="0" conaffinity="0"/>
+    <geom name="baseboard_side" type="box" size="0.010 0.62 0.035" pos="-0.538 0.04 -0.705" material="baseboard" contype="0" conaffinity="0"/>
+    <geom name="outlet" type="box" size="0.018 0.004 0.028" pos="-0.18 0.566 0.16" material="outlet" contype="0" conaffinity="0"/>
+    <geom name="outlet_slot_l" type="box" size="0.002 0.003 0.008" pos="-0.186 0.562 0.168" material="cable" contype="0" conaffinity="0"/>
+    <geom name="outlet_slot_r" type="box" size="0.002 0.003 0.008" pos="-0.174 0.562 0.168" material="cable" contype="0" conaffinity="0"/>
+    <geom name="window_outside" type="box" size="0.155 0.003 0.115" pos="0.28 0.586 0.40" material="outside" contype="0" conaffinity="0"/>
+    <geom name="window_pane" type="box" size="0.16 0.004 0.12" pos="0.28 0.566 0.40" material="window" contype="0" conaffinity="0"/>
+    <geom name="window_frame_top" type="box" size="0.175 0.008 0.008" pos="0.28 0.564 0.528" material="frame" contype="0" conaffinity="0"/>
+    <geom name="window_frame_bot" type="box" size="0.175 0.008 0.008" pos="0.28 0.564 0.272" material="frame" contype="0" conaffinity="0"/>
+    <geom name="window_frame_left" type="box" size="0.008 0.008 0.128" pos="0.113 0.564 0.40" material="frame" contype="0" conaffinity="0"/>
+    <geom name="window_frame_right" type="box" size="0.008 0.008 0.128" pos="0.447 0.564 0.40" material="frame" contype="0" conaffinity="0"/>
+    <geom name="window_sill" type="box" size="0.19 0.018 0.008" pos="0.28 0.548 0.256" material="frame" contype="0" conaffinity="0"/>
     <geom name="light_housing" type="box" size="0.18 0.04 0.012" pos="0.16 -0.02 0.62" material="frame" contype="0" conaffinity="0"/>
-    <geom name="window_mullion" type="box" size="0.004 0.006 0.12" pos="0.28 0.444 0.38" material="frame" contype="0" conaffinity="0"/>
+    <geom name="window_mullion" type="box" size="0.004 0.006 0.12" pos="0.28 0.564 0.40" material="frame" contype="0" conaffinity="0"/>
+
+    <!-- Arm mount and cable. Drawn only. The arm base stays at the origin. -->
+    <geom name="mount_plate" type="box" size="0.055 0.045 0.003" pos="0.00 0.00 0.003" material="plate" contype="0" conaffinity="0"/>
+    <geom name="power_brick" type="box" size="0.028 0.018 0.012" pos="-0.16 0.30 0.012" material="brick" contype="0" conaffinity="0"/>
+    <geom name="arm_cable" type="capsule" size="0.0035" fromto="-0.03 0.02 0.012 -0.16 0.30 0.018" material="cable" contype="0" conaffinity="0"/>
+    <geom name="wall_cable" type="capsule" size="0.0035" fromto="-0.16 0.30 0.018 -0.18 0.55 0.16" material="cable" contype="0" conaffinity="0"/>
+
+    <!--
+      Visual rack block around the colliding well.
+      The open well, its walls, and its floor stay the rack collision shapes.
+    -->
+    <geom name="rack_frame_n" type="box" size="0.040 0.008 0.005" pos="0.220 0.087 0.005" material="rack" contype="0" conaffinity="0"/>
+    <geom name="rack_frame_s" type="box" size="0.040 0.008 0.005" pos="0.220 0.023 0.005" material="rack" contype="0" conaffinity="0"/>
+    <geom name="rack_frame_e" type="box" size="0.008 0.024 0.005" pos="0.252 0.055 0.005" material="rack" contype="0" conaffinity="0"/>
+    <geom name="rack_frame_w" type="box" size="0.008 0.024 0.005" pos="0.188 0.055 0.005" material="rack" contype="0" conaffinity="0"/>
+    <geom name="rack_side_well_e" type="cylinder" size="0.0082 0.001" pos="0.252 0.055 0.009" material="rack_well" contype="0" conaffinity="0"/>
+    <geom name="rack_side_well_w" type="cylinder" size="0.0082 0.001" pos="0.188 0.055 0.009" material="rack_well" contype="0" conaffinity="0"/>
 
     <!-- Bench props. Drawn only. They do not collide, and they stay off the pick path. -->
-    <geom name="bottle_body" type="cylinder" size="0.018 0.028" pos="-0.02 0.24 0.028" material="amber" contype="0" conaffinity="0"/>
-    <geom name="bottle_neck" type="cylinder" size="0.008 0.008" pos="-0.02 0.24 0.064" material="amber" contype="0" conaffinity="0"/>
-    <geom name="bottle_cap" type="cylinder" size="0.010 0.006" pos="-0.02 0.24 0.078" material="bottle_cap" contype="0" conaffinity="0"/>
-    <geom name="tray" type="box" size="0.045 0.030 0.004" pos="0.40 0.22 0.004" material="tray" contype="0" conaffinity="0"/>
-    <geom name="tray_rim_n" type="box" size="0.045 0.002 0.006" pos="0.40 0.248 0.006" material="tray" contype="0" conaffinity="0"/>
-    <geom name="tray_rim_s" type="box" size="0.045 0.002 0.006" pos="0.40 0.192 0.006" material="tray" contype="0" conaffinity="0"/>
-    <geom name="tray_rim_e" type="box" size="0.002 0.028 0.006" pos="0.443 0.22 0.006" material="tray" contype="0" conaffinity="0"/>
-    <geom name="tray_rim_w" type="box" size="0.002 0.028 0.006" pos="0.357 0.22 0.006" material="tray" contype="0" conaffinity="0"/>
-    <geom name="notebook" type="box" size="0.040 0.028 0.003" pos="0.02 -0.24 0.003" material="paper" contype="0" conaffinity="0"/>
+    <geom name="bottle_body" type="cylinder" size="0.018 0.028" pos="-0.02 0.28 0.028" material="amber" contype="0" conaffinity="0"/>
+    <geom name="bottle_neck" type="cylinder" size="0.008 0.008" pos="-0.02 0.28 0.064" material="amber" contype="0" conaffinity="0"/>
+    <geom name="bottle_cap" type="cylinder" size="0.010 0.006" pos="-0.02 0.28 0.078" material="bottle_cap" contype="0" conaffinity="0"/>
+    <geom name="bottle_label" type="cylinder" size="0.0184 0.010" pos="-0.02 0.28 0.030" material="label" contype="0" conaffinity="0"/>
+    <geom name="bottle_b_body" type="cylinder" size="0.014 0.022" pos="0.04 0.32 0.022" material="glass" contype="0" conaffinity="0"/>
+    <geom name="bottle_b_neck" type="cylinder" size="0.006 0.007" pos="0.04 0.32 0.051" material="glass" contype="0" conaffinity="0"/>
+    <geom name="bottle_b_cap" type="cylinder" size="0.008 0.005" pos="0.04 0.32 0.063" material="bottle_cap" contype="0" conaffinity="0"/>
+    <geom name="tray" type="box" size="0.045 0.030 0.004" pos="0.46 0.28 0.004" material="tray" contype="0" conaffinity="0"/>
+    <geom name="tray_rim_n" type="box" size="0.045 0.002 0.006" pos="0.46 0.308 0.006" material="tray" contype="0" conaffinity="0"/>
+    <geom name="tray_rim_s" type="box" size="0.045 0.002 0.006" pos="0.46 0.252 0.006" material="tray" contype="0" conaffinity="0"/>
+    <geom name="tray_rim_e" type="box" size="0.002 0.028 0.006" pos="0.503 0.28 0.006" material="tray" contype="0" conaffinity="0"/>
+    <geom name="tray_rim_w" type="box" size="0.002 0.028 0.006" pos="0.417 0.28 0.006" material="tray" contype="0" conaffinity="0"/>
+    <geom name="tip_box" type="box" size="0.032 0.022 0.014" pos="0.46 0.16 0.014" material="plastic" contype="0" conaffinity="0"/>
+    <geom name="tip_box_lid" type="box" size="0.032 0.022 0.002" pos="0.46 0.16 0.030" material="tip" contype="0" conaffinity="0"/>
+    <geom name="pipette" type="capsule" size="0.005" fromto="0.40 -0.28 0.008 0.52 -0.22 0.008" material="plastic" contype="0" conaffinity="0"/>
+    <geom name="pipette_tip" type="capsule" size="0.0022" fromto="0.52 -0.22 0.008 0.545 -0.208 0.008" material="tip" contype="0" conaffinity="0"/>
+    <geom name="notebook" type="box" size="0.040 0.028 0.003" pos="0.02 -0.30 0.003" material="paper" contype="0" conaffinity="0"/>
+    <geom name="notebook_band" type="box" size="0.040 0.004 0.0032" pos="0.02 -0.30 0.0032" material="cap" contype="0" conaffinity="0"/>
 
     <!--
       Rack: one well. The vial stands in the well so it can be grasped later.
@@ -136,6 +180,7 @@
     </body>
 
     <camera name="bench" pos="0.48 -0.32 0.28" xyaxes="0.7 0.7 0 -0.25 0.25 0.94"/>
+    <camera name="wide" pos="0.78 -0.68 0.46" xyaxes="0.72 0.69 0 -0.28 0.29 0.91"/>
     <camera name="top" pos="0.18 0 0.55" xyaxes="1 0 0 0 1 0"/>
   </worldbody>
 
