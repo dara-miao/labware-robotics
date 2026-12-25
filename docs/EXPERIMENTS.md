@@ -1,6 +1,6 @@
 # Experiments
 
-Each experiment is written on its own. The record is the question, what stayed fixed, what changed, the result, the reading, and the limit. That is the usual methods write-up for a simulation study: one change, a stated sample, and a reading that stays inside that sample.
+Each experiment is written on its own. The record is the question, what stayed fixed, what changed, the result, the discussion, and the limit. That is the usual methods write-up for a simulation study: one change, a stated sample, and a discussion that stays inside that sample.
 
 These runs use the same scripted pick. A seat still means the vial is in the hole, upright, and still there after release. A contact is trustworthy when the deepest penetration stays within 1.5 mm, the peak vial contact force stays within 20 N, the vial does not gain mechanical energy after the last pad contact, the vial stays above the bench, the step stays stable, and the vial touches only the pads, the rack, and the holder.
 
@@ -55,7 +55,7 @@ Most of the earlier settings were run once. The place batch was repeated for the
 
 **Result.** Seated, stage done. The three seat checks passed. The deepest contact was 0.87 mm, between the rack floor and the vial body. The peak vial contact force was 0.88 N, between a pad and the vial body. After the last pad contact, the vial did not gain mechanical energy. The vial touched only the pads, the rack, and the holder. No guardrail flag.
 
-**Reading.** The baseline seat is a clean contact. Later failures are compared with this run.
+**Discussion.** The baseline seat is a clean contact. Later failures are compared with this run.
 
 **Limit.** One centered attempt.
 
@@ -81,7 +81,7 @@ Most of the earlier settings were run once. The place batch was repeated for the
 
 The batch ends with 1 seated, 3 tilted, and 3 rim. Peak vial force stayed between 0.880 N and 2.878 N. After the last pad contact, the energy gain stayed at or below 0.000554 J/kg. None of these attempts tripped the 20 N force limit or the 0.05 J/kg energy limit.
 
-**Reading.** The centered place works. A 3 mm place error does not. The three tilted results sink into the bench during the fall, so those labels are not clean contact results. The two 6 mm rim results stay within 0.87 mm. The untrustworthy labels on this batch come from penetration deeper than 1.5 mm.
+**Discussion.** The centered place works. A 3 mm place error does not. The three tilted results sink into the bench during the fall, so those labels are not clean contact results. The two 6 mm rim results stay within 0.87 mm. The untrustworthy labels on this batch come from penetration deeper than 1.5 mm.
 
 **Limit.** One run of each offset.
 
@@ -95,7 +95,7 @@ The batch ends with 1 seated, 3 tilted, and 3 rim. Peak vial force stayed betwee
 
 **Result.** The holder opening measures 8.25 mm to 8.42 mm. The rack opening measures 8.51 mm to 8.81 mm. Both walls are closed around the hole, and both holes are empty.
 
-**Reading.** The vial has to enter through an open hole. These openings come from the assumed hole sizes. They have not been measured on a printed rack or holder.
+**Discussion.** The vial has to enter through an open hole. These openings come from the assumed hole sizes. They have not been measured on a printed rack or holder.
 
 **Limit.** A model measurement, not a physical measurement.
 
@@ -109,7 +109,7 @@ The batch ends with 1 seated, 3 tilted, and 3 rim. Peak vial force stayed betwee
 
 **Result.** Both runs ended seated, tilted, tilted, rim, tilted, rim, rim. Zero labels changed.
 
-**Reading.** On this batch, the simulator is repeatable. A later change can be compared with this baseline attempt by attempt.
+**Discussion.** On this batch, the simulator is repeatable. A later change can be compared with this baseline attempt by attempt.
 
 **Limit.** Two repeats of seven attempts. This is a repeatability check, not a success-rate study.
 
@@ -123,7 +123,7 @@ The batch ends with 1 seated, 3 tilted, and 3 rim. Peak vial force stayed betwee
 
 **Result.** The 0.001 mm nudge left all seven labels unchanged. The 0.01 mm nudge changed the +3 mm y label from rim to tilted. The 0.1 mm nudge dropped every attempt.
 
-**Reading.** The noise floor for this batch is 0.001 mm. The grasp is narrower than a tenth of a millimetre of start error. A later claim that a change had no effect has a size: a change that moves no more labels than this floor is inside the noise of the start pose.
+**Discussion.** The noise floor for this batch is 0.001 mm. The grasp is narrower than a tenth of a millimetre of start error. A later claim that a change had no effect has a size: a change that moves no more labels than this floor is inside the noise of the start pose.
 
 **Limit.** The nudge was only in x. The 0.01 mm and 0.1 mm checks were follow-ups, not the floor itself.
 
@@ -137,7 +137,7 @@ The batch ends with 1 seated, 3 tilted, and 3 rim. Peak vial force stayed betwee
 
 **Result.** All seven labels stayed the same. The bottle's collision flags stayed off.
 
-**Reading.** A visual-only change does not move the result. That is the negative control for this batch.
+**Discussion.** A visual-only change does not move the result. That is the negative control for this batch.
 
 **Limit.** One visual change. It checks that a non-contact edit stays out of the labels. It does not check every visual prop.
 
@@ -160,7 +160,7 @@ The batch ends with 1 seated, 3 tilted, and 3 rim. Peak vial force stayed betwee
 
 The 32-box walls stay closed at the outer gap radii as well. The capsule and sphere walls stay closed 1 mm and 3 mm outside the opening, and they leave gaps at 5 mm outside the opening, where the outer surface is scalloped.
 
-**Reading.** The centered seat survives the wall change. Several failed-place labels do not. The +3 mm y place is a rim on the current boxes and a tilt on the 32-box walls. The scene keeps the current boxes. A failed-place label from this batch is a result of this wall shape.
+**Discussion.** The centered seat survives the wall change. Several failed-place labels do not. The +3 mm y place is a rim on the current boxes and a tilt on the 32-box walls. The scene keeps the current boxes. A failed-place label from this batch is a result of this wall shape.
 
 **Limit.** The capsule and sphere variants change the wall shape and the outer surface together. One batch of seven offsets.
 
@@ -174,7 +174,7 @@ The 32-box walls stay closed at the outer gap radii as well. The capsule and sph
 
 **Result.** At the default 2 ms timestep, the +3 mm x tilt reaches 5.20 mm into the bench. At 1 ms and 0.5 ms, that tilt still sinks about 6.4 mm. A stiffer bench reduces the depth and leaves it above 1.5 mm. With bench time constant 0.002 s, the +3 mm x tilt reaches 2.49 mm. The nominal seat stays seated through that bench change.
 
-**Reading.** The deep bench contact is not removed by a smaller timestep. A stiffer bench makes the impact shallower, and the contact is still deeper than the 1.5 mm rule. The scene keeps the default contact.
+**Discussion.** The deep bench contact is not removed by a smaller timestep. A stiffer bench makes the impact shallower, and the contact is still deeper than the 1.5 mm rule. The scene keeps the default contact.
 
 **Limit.** The timestep check used the +3 mm x tilt. The bench sweep kept the nominal seat, and it did not rerun the full place batch at every stiffness.
 
@@ -218,7 +218,7 @@ The 32-box walls stay closed at the outer gap radii as well. The capsule and sph
 | vial diameter 15.5 mm | dropped | 6.78 mm |
 | vial diameter 16.0 mm | dropped | 3.68 mm |
 
-**Reading.** The grasp is narrow. A grasp offset of 0.5 mm slips. Closing the gripper past 0.12 rad drops or slips the vial. Vial friction from 0.3 to 0.9 still seats the centered place. With the 15 mm vial, a holder hole of 7.60 mm tips the vial, and holes from 7.80 mm to 9.00 mm still seat. A 14.0 mm vial slips on the lift. A 15.5 mm vial lifts, then drops during the carry. A seated label can still include a deep contact: the 2 mm place offset and the 0.9 vial friction both seat, and both reach about 3.2 mm on the holder floor.
+**Discussion.** The grasp is narrow. A grasp offset of 0.5 mm slips. Closing the gripper past 0.12 rad drops or slips the vial. Vial friction from 0.3 to 0.9 still seats the centered place. With the 15 mm vial, a holder hole of 7.60 mm tips the vial, and holes from 7.80 mm to 9.00 mm still seat. A 14.0 mm vial slips on the lift. A 15.5 mm vial lifts, then drops during the carry. A seated label can still include a deep contact: the 2 mm place offset and the 0.9 vial friction both seat, and both reach about 3.2 mm on the holder floor.
 
 The numbers that decided the nominal seat in this sweep are the grasp offset, the place offset, the closed gripper command, the vial diameter, and the holder hole.
 
@@ -245,7 +245,7 @@ The numbers that decided the nominal seat in this sweep are the grasp offset, th
 | elliptic friction cone | tilted | place | yes | 0.90 mm |
 | no-slip iterations | tilted | place | no | 4.90 mm |
 
-**Reading.** A smaller timestep and more iterations do not change this seat. A stiff or soft contact loses the vial in the carry, and that contact is not trustworthy. The elliptic cone changes the place with a shallow contact, so that tilt can be a real contact result. The no-slip tilt includes a deep bench contact, so that label is not a clean miss.
+**Discussion.** A smaller timestep and more iterations do not change this seat. A stiff or soft contact loses the vial in the carry, and that contact is not trustworthy. The elliptic cone changes the place with a shallow contact, so that tilt can be a real contact result. The no-slip tilt includes a deep bench contact, so that label is not a clean miss.
 
 Contact outcomes in robotics simulation can change with the contact model, the solver, and the timestep ([Le Lidec et al., 2024](https://arxiv.org/abs/2304.06372)). This check is here for that reason.
 
@@ -263,7 +263,7 @@ Contact outcomes in robotics simulation can change with the contact model, the s
 
 A 1 mm place offset in x is outside that batch. At the default timestep it tilted, and the vial reached 5.09 mm into the bench. At 0.5 ms it seated, with 1.19 mm on the holder floor.
 
-**Reading.** The 3 mm and 6 mm labels are stable across these settings. The 1 mm x tilt is not stable, and the default-timestep tilt includes a deep bench contact. That one failure depends on the timestep.
+**Discussion.** The 3 mm and 6 mm labels are stable across these settings. The 1 mm x tilt is not stable, and the default-timestep tilt includes a deep bench contact. That one failure depends on the timestep.
 
 **Limit.** The seven-offset batch, plus one follow-up offset.
 
@@ -287,7 +287,7 @@ A 1 mm place offset in x is outside that batch. At the default timestep it tilte
 
 Seed 1 was then split into grasp noise only and place noise only. At 1 mm, the grasp draw was about 0.02 mm in x and 0.90 mm in y, and the vial dropped during the carry. The place draw of about 0.71 mm in x and 0.90 mm in y still seated. At 2 mm, grasp noise slipped on the lift, and place noise still seated.
 
-**Reading.** A 1 mm error in the target is enough to lose the vial on the lift. The grasp is the first stage that breaks. A place error of about 1 mm, on its own, did not lose this seat. The slipped runs also sank more than 1.5 mm, so those labels are not clean contact results either.
+**Discussion.** A 1 mm error in the target is enough to lose the vial on the lift. The grasp is the first stage that breaks. A place error of about 1 mm, on its own, did not lose this seat. The slipped runs also sank more than 1.5 mm, so those labels are not clean contact results either.
 
 Pose error of 1 mm to 2 mm is also used as a controlled disturbance in peg-in-hole tests ([Van Wyk et al., 2018](https://doi.org/10.1109/TRO.2018.2791591)).
 
@@ -305,7 +305,7 @@ Pose error of 1 mm to 2 mm is also used as a controlled disturbance in peg-in-ho
 
 None of those four seated runs stayed within 1.5 mm. The centered seat reached 2.20 mm on the holder floor. The −3 mm x seat reached 2.87 mm on the holder floor. The +3 mm y seat reached 2.54 mm between a pad and the vial. The −3 mm y seat reached 2.16 mm on the holder floor.
 
-**Reading.** The lead-in changes several labels from rim or tilt to seated. Those new seats still press more than 1.5 mm into the holder floor or the pad. A better label count is not yet a trustworthy seat.
+**Discussion.** The lead-in changes several labels from rim or tilt to seated. Those new seats still press more than 1.5 mm into the holder floor or the pad. A better label count is not yet a trustworthy seat.
 
 **Limit.** One lead-in size, one batch.
 
@@ -327,7 +327,7 @@ None of those four seated runs stayed within 1.5 mm. The centered seat reached 2
 
 Both recovered seats reached more than 1.5 mm on the holder floor, 3.05 mm and 2.64 mm. The first +6 mm x rim itself had been trustworthy, at 0.87 mm.
 
-**Reading.** A vial left on the rim can be picked again and seated. A vial that has already tipped is not recovered by this motion. The recovered seat is not yet a clean contact.
+**Discussion.** A vial left on the rim can be picked again and seated. A vial that has already tipped is not recovered by this motion. The recovered seat is not yet a clean contact.
 
 **Limit.** Three first-place failures, one retry each.
 
@@ -343,7 +343,7 @@ Both recovered seats reached more than 1.5 mm on the holder floor, 3.05 mm and 2
 
 Delay and rack shift were then changed one at a time, with the controller given the rack pose. A 4 ms delay tipped the vial. Delays of 8 ms and 12 ms still seated. Rack shifts of 1 mm and 2 mm still seated.
 
-**Reading.** The combined draw usually loses the seat. Delay alone does not explain that, because a longer delay still seated. A 2 mm rack shift alone also still seated. The combined failure is not yet assigned to one number. The camera and light changes do not enter the contact check, because this controller does not use the image.
+**Discussion.** The combined draw usually loses the seat. Delay alone does not explain that, because a longer delay still seated. A 2 mm rack shift alone also still seated. The combined failure is not yet assigned to one number. The camera and light changes do not enter the contact check, because this controller does not use the image.
 
 Randomizing mass, friction, delay, and pose is a standard way to test whether a simulated result depends on one guessed set of numbers ([Peng et al., 2018](https://arxiv.org/abs/1710.06537); [Muratore et al., 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9038844/)). Those papers use randomization to train a controller. This batch uses it only as a robustness check of the scripted pick.
 
@@ -359,7 +359,7 @@ Randomizing mass, friction, delay, and pose is a standard way to test whether a 
 
 **Result.** Friction 0.3, 0.45, 0.6, and 0.75 all matched the lift height. Friction 0.9 changed the height by 1.22 mm on average, and the pick still seated. The drop matched the scene time constant of 0.02 s. Time constants of 0.008 s and 0.04 s both left a height error.
 
-**Reading.** The lift recording does not identify one vial friction. The drop recording does identify the contact time constant. Both recordings were made in this same simulator. The fit shows which number the recorded motion can recover. It does not identify a real vial or a real contact.
+**Discussion.** The lift recording does not identify one vial friction. The drop recording does identify the contact time constant. Both recordings were made in this same simulator. The fit shows which number the recorded motion can recover. It does not identify a real vial or a real contact.
 
 A contact parameter is identifiable only when the motion excites it ([Fazeli et al., 2017](https://journals.sagepub.com/doi/10.1177/0278364917698749)). The lift height does not excite vial friction inside 0.3 to 0.75.
 
@@ -375,7 +375,7 @@ A contact parameter is identifiable only when the motion excites it ([Fazeli et 
 
 **Result.** After the seat, both views scored the vial as seated. With 3 mm of sensor noise, this one draw still agreed.
 
-**Reading.** The two views can share the seat check. One noisy draw is not a noise study. The seat window is 4 mm, so a 3 mm pose error can still fall inside it.
+**Discussion.** The two views can share the seat check. One noisy draw is not a noise study. The seat window is 4 mm, so a 3 mm pose error can still fall inside it.
 
 **Limit.** One seated pick, and one noisy draw.
 
@@ -389,7 +389,7 @@ A contact parameter is identifiable only when the motion excites it ([Fazeli et 
 
 **Result.** The comparison is waiting for real runs. The simulated place batch is seated, tilted, tilted, rim, tilted, rim, rim. The real log still needs the label, the stage, the success checks, the vial position, the upright score, and the release. The measurement list is in [MEASUREMENT_SHEET.md](MEASUREMENT_SHEET.md).
 
-**Reading.** The path is ready on the simulation side. No real attempt has been compared yet. A simulated seat is not yet a real seat.
+**Discussion.** The path is ready on the simulation side. No real attempt has been compared yet. A simulated seat is not yet a real seat.
 
 Contact in a manipulation simulator can disagree with the real arm even when the commanded motion is the same ([Collins, Howard, and Leitner, 2019](https://arxiv.org/abs/1811.01484)). Laboratory vial insertion is usually scored on repeated real attempts, with success meaning the vial is fully inserted before release ([Butterworth et al., 2023](https://arxiv.org/abs/2307.00671)). This project uses the same kind of release check.
 
@@ -418,7 +418,7 @@ Contact in a manipulation simulator can disagree with the real arm even when the
 
 The drag reference ends at x = 1.7365 m. The consistency error is 0.003578 m·s at 2 ms, 0.001877 m·s at 1 ms, and 0.000775 m·s at 0.5 ms. The end x values are 1.7468 m, 1.7414 m, and 1.7393 m.
 
-**Reading.** On the default pyramidal cone, a diagonal slide does not keep its heading. A 15° start finishes 11.52° off. The elliptic cone keeps the same slides within 0.13°. The cube also leaves the plane by a few tenths of a millimetre. A smaller timestep reduces the drag error, and the 2 ms path is still 10 mm longer than the 0.1 ms path. This is a check of the solver the bench uses. It is a separate scene from the vial pick.
+**Discussion.** On the default pyramidal cone, a diagonal slide does not keep its heading. A 15° start finishes 11.52° off. The elliptic cone keeps the same slides within 0.13°. The cube also leaves the plane by a few tenths of a millimetre. A smaller timestep reduces the drag error, and the 2 ms path is still 10 mm longer than the 0.1 ms path. This is a check of the solver the bench uses. It is a separate scene from the vial pick.
 
 The slide and the drag follow the contact checks in [Le Lidec et al., 2024](https://arxiv.org/abs/2304.06372).
 
@@ -434,7 +434,7 @@ The slide and the drag follow the contact checks in [Le Lidec et al., 2024](http
 
 **Result.** All 20 runs seated. The vial pose after release did not change. The peak vial force stayed 0.880 N. The deepest contact stayed 0.87 mm.
 
-**Reading.** On this simulator, the centered pick is repeatable to the recorded pose. A later change can be compared with that baseline. This repeat is a simulator check. The real-arm comparison is still open.
+**Discussion.** On this simulator, the centered pick is repeatable to the recorded pose. A later change can be compared with that baseline. This repeat is a simulator check. The real-arm comparison is still open.
 
 The 20-repeat count follows the repeat design in [Collins, Howard, and Leitner, 2019](https://arxiv.org/abs/1811.01484).
 
@@ -457,7 +457,7 @@ The 20-repeat count follows the repeat design in [Collins, Howard, and Leitner, 
 
 Ten of the 1 mm seats and five of the 2 mm seats went deeper than 1.5 mm. The untrustworthy trials on these sets are penetration flags.
 
-**Reading.** A 1 mm place error still seats most trials. A 2 mm place error seats 18 of 60. The earlier pose-noise runs shifted the grasp and the place together, and those runs lost the vial on the lift. This set leaves the grasp centered, so the failure is at the place. A seated count is still higher than the trusted-seat count.
+**Discussion.** A 1 mm place error still seats most trials. A 2 mm place error seats 18 of 60. The earlier pose-noise runs shifted the grasp and the place together, and those runs lost the vial on the lift. This set leaves the grasp centered, so the failure is at the place. A seated count is still higher than the trusted-seat count.
 
 The 60-trial Gaussian place error follows the insertion protocol in [Van Wyk et al., 2018](https://doi.org/10.1109/TRO.2018.2791591). The 30-trial floor used later follows the NIST assembly note that at least 30 trials are needed for a useful success count ([Kimble et al., 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7537423/)).
 
@@ -473,7 +473,7 @@ The 60-trial Gaussian place error follows the insertion protocol in [Van Wyk et 
 
 **Result.** 14 of 30 trials seated. The Wilson 95% interval is 0.302 to 0.639. The labels were 14 seated, 9 tilted, and 7 dropped. Seven of the seats stayed trustworthy. The untrustworthy trials were penetration flags.
 
-**Reading.** The same 1 mm place error that seated 49 of 60 on the default contact seats 14 of 30 when stiffness and friction change. Several of those failures drop the vial during the carry, so the contact draw can break the grasp as well as the place.
+**Discussion.** The same 1 mm place error that seated 49 of 60 on the default contact seats 14 of 30 when stiffness and friction change. Several of those failures drop the vial during the carry, so the contact draw can break the grasp as well as the place.
 
 The contact draw follows the MuJoCo insertion check in [Schempp et al., 2025](https://arxiv.org/abs/2503.07479). The ranges here stay near the scene defaults.
 
@@ -500,7 +500,7 @@ The contact draw follows the MuJoCo insertion check in [Schempp et al., 2025](ht
 
 The 0.13 rad and 0.115 rad drops, and both slips, went deeper than 1.5 mm.
 
-**Reading.** Only the 0.12 rad close seats. A looser 0.14 rad close never takes the vial. A looser 0.13 rad close lifts, then drops in the carry. A tighter close raises the peak force and still loses the vial. The grasp window on this scene is the default close.
+**Discussion.** Only the 0.12 rad close seats. A looser 0.14 rad close never takes the vial. A looser 0.13 rad close lifts, then drops in the carry. A tighter close raises the peak force and still loses the vial. The grasp window on this scene is the default close.
 
 The lift-and-slip check follows the grasp-force comparison in [Kolbert, Chavan-Dafle, and Rodriguez, 2017](https://arxiv.org/abs/1702.07252).
 
@@ -529,7 +529,7 @@ The lift-and-slip check follows the grasp-force comparison in [Kolbert, Chavan-D
 
 The recovered +2 mm x seat reached 3.79 mm. The recovered +3 mm y seat reached 3.73 mm. The failed searches reached 1.75 mm to 5.93 mm.
 
-**Reading.** The +1 mm y and +2 mm y places are already inserted while held, so the search does not start. The search seats the +2 mm x place and the +3 mm y rim. Both of those seats press more than 1.5 mm. The +1 mm x tilt, the +3 mm x tilt, and both 6 mm misses stay unseated. A search can recover some rim misses on this scene. It does not make those seats clean contacts.
+**Discussion.** The +1 mm y and +2 mm y places are already inserted while held, so the search does not start. The search seats the +2 mm x place and the +3 mm y rim. Both of those seats press more than 1.5 mm. The +1 mm x tilt, the +3 mm x tilt, and both 6 mm misses stay unseated. A search can recover some rim misses on this scene. It does not make those seats clean contacts.
 
 The held search, the 2.5 mm spacing, and the rule that success means inserted before release follow the vial-insertion search in [Butterworth et al., 2023](https://arxiv.org/abs/2307.00671).
 
@@ -546,7 +546,7 @@ The held search, the 2.5 mm spacing, and the rule that success means inserted be
 - A better seat count is not enough. The lead-in seats and the recovered seats still press more than 1.5 mm.
 - The scripted pick does not stay seated when mass, friction, delay, and pose are drawn together.
 - On the current place batch, the force and energy checks stay quiet. The untrustworthy labels on that batch are deep penetrations.
-- On the default pyramidal cone, a 15° cube slide finishes 11.52° off heading. The elliptic cone keeps that slide within 0.10°.
+- On the default pyramidal cone, a 15° cube slide finishes 11.52° off heading. The elliptic cone keeps those slides within 0.13°.
 - Twenty centered repeats all seat, with the same pose, 0.880 N, and 0.87 mm.
 - A 1 mm Gaussian place error seats 49 of 60. A 2 mm error seats 18 of 60. Trusted seats are 39 and 13.
 - The same 1 mm place error seats 14 of 30 when contact stiffness and friction change.

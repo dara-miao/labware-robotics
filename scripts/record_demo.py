@@ -11,6 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SCENE = ROOT / "models" / "scene.xml"
 OUT = ROOT / "artifacts"
 FPS = 24
+# The first move from the rest pose swings the arm through a wide arc.
+# Start the recording once the arm is above the rack and the pick is clean.
+START_S = 1.5
 
 
 def main() -> None:
@@ -18,12 +21,14 @@ def main() -> None:
     data = mujoco.MjData(model)
     renderer = mujoco.Renderer(model, height=540, width=720)
     frames: list[np.ndarray] = []
-    next_frame = 0.0
+    next_frame = START_S
     step = mujoco.mj_step
 
     def capture(model: mujoco.MjModel, data: mujoco.MjData) -> None:
         nonlocal next_frame
         step(model, data)
+        if data.time + 1e-9 < START_S:
+            return
         if data.time + 1e-9 >= next_frame:
             renderer.update_scene(data, camera="wide")
             frames.append(renderer.render().copy())
