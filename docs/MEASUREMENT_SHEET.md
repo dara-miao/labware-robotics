@@ -1,6 +1,6 @@
 # Measurement sheet
 
-Measure these on the real bench before comparing a real attempt with the simulation. Mark each number measured, borrowed, or still assumed.
+Measure these on the real bench before comparing a real attempt with the simulation. Mark each number measured, borrowed, or still assumed. The simulation values below are the current scene numbers.
 
 | Item | Simulation value | Real value | Status |
 | --- | --- | --- | --- |

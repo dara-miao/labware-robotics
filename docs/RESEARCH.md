@@ -1,6 +1,6 @@
 # Research notes
 
-Every size used in the scene is marked sourced, borrowed, or assumed.
+Every size used in the scene is marked sourced, borrowed, or assumed. A simulated reading is a MuJoCo value. A sample value is a placeholder on the inspector until a run or a real log fills it.
 
 ## Arm
 

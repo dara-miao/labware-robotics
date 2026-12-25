@@ -35,7 +35,7 @@ Decisions, experiments, and notes for the labware simulation. Measured sizes and
 - Making only the bench contact stiffer reduces that impact depth and leaves the default batch labels unchanged. With bench `solref` time constant 0.004, the three tilted results reach 3.71 mm, 2.84 mm, and 2.79 mm. The penetration is smaller, and it is still deeper than 1.5 mm. The scene keeps the default contact.
 - Stiffening the vial contact does not keep the nominal seat. Vial `solref` 0.01 with a stiffer bench, and vial `solref` 0.008 or 0.004 alone, all change the centered place away from seated. A smaller timestep with the stiffer bench still leaves the tilted results near 3.9 mm.
 - A vial dropped straight into the open holder settles on the floor, upright, and stays in the hole.
-- After the vial settles in the rack, contact penetration against the rack floor is about 0.04 mm.
+- After the vial settles in the rack, contact penetration against the rack floor is about 0.05 mm.
 - Offscreen MuJoCo rendering on the machine used for this build failed until the OpenGL context stopped requiring an accelerated pixel format. The interactive viewer still cannot open there. Shadows on that renderer left broken patches on the bench, so shadows are off.
 - The bench scene now has a finite table, legs, a tiled floor, walls, and a window. The contact surface is still the invisible plane at the table top. After that change, the nominal pick still seated the vial at about `[0.2199, -0.0547, 0.0030]`.
 - The bench texture was too faint, so the table read as flat gray. The bench is now a darker epoxy surface. The table, backsplash, outlet, arm cable, and extra side props are drawn only. A visual rack block left a gap around the real well, so that block was removed. The rack and holder holes stay the colliding shapes. After the darker bench, the nominal pick still seated the vial at about `[0.2199, -0.0547, 0.0030]`.
@@ -56,7 +56,7 @@ Decisions, experiments, and notes for the labware simulation. Measured sizes and
 - The inspector heading now says that play runs the pick, and that the arm picks up the capped vial, carries it, and seats it. The panels check the seat, the failed check, and the stage that broke.
 - The inspector numbers are listed in [RESEARCH.md](RESEARCH.md). Contact depth is a MuJoCo penetration reading. The 1.5 mm trust limit, the 4 mm hole window, and the 0.95 upright score are assumed project rules. Idle label and sim-to-real values marked sample are placeholders. The vial capacity, 15 mm diameter, and 45 mm capped height are sourced from Chemglass and Wheaton listings.
 - The experiment write-up is in [EXPERIMENTS.md](EXPERIMENTS.md) and in the README. The current scene was run again, and the nominal seat, the solver table, the seven place-offset labels, the pose-noise labels, the lead-in batch, the recovery labels, and the eight randomized episodes matched the earlier notes. Contact-model papers support checking the timestep and the solver. The real-arm comparison is still open.
-- Each experiment is now written on its own: the question, what stayed fixed, what changed, the result, the reading, and the limit. The README indexes those experiments and keeps the current result.
+- Each experiment is now written on its own: the question, what stayed fixed, what changed, the result, the discussion, and the limit. The README indexes those experiments and keeps the current result.
 - The contact guardrail now also flags a peak vial force above 20 N, a post-release energy gain above 0.05 J/kg, and an unstable step. On the current place batch, peak vial force stayed between 0.880 N and 2.878 N, and the energy gain stayed at or below 0.000554 J/kg. The untrustworthy labels on that batch are still the deep penetrations.
 - The seven place-offset labels stayed the same on a repeat, on a 0.001 mm start nudge, and after recoloring a drawn bottle that does not collide. A 0.1 mm start nudge dropped every attempt.
 - Rebuilding the walls as 32 boxes, 24 capsules, or 24 sphere rings kept the centered seat and changed one to three failed-place labels. The scene keeps the current boxes.
@@ -68,7 +68,7 @@ Decisions, experiments, and notes for the labware simulation. Measured sizes and
 - One recovery seats the +3 mm y rim and the +6 mm x rim. Both recovered seats press more than 1.5 mm into the holder floor. The +3 mm x tilt drops during the retry.
 - Eight domain-randomized episodes seat one vial, drop four, and tip three.
 - Vial friction from 0.3 to 0.75 matches the recorded lift height. Friction 0.9 does not. A drop into the holder identifies the contact time constant as 0.02 s. The real SO-101 comparison is waiting for measured runs.
-- A cube slide on the default pyramidal cone turns a 15° heading by 11.52°. The elliptic cone keeps that slide within 0.10°. A 2 ms cube drag ends 10 mm farther than a 0.1 ms reference.
+- A cube slide on the default pyramidal cone turns a 15° heading by 11.52°. The elliptic cone keeps those slides within 0.13°. A 2 ms cube drag ends 10 mm farther than a 0.1 ms reference.
 - Twenty centered repeats all seat, with pose delta 0, peak vial force 0.880 N, and deepest contact 0.87 mm.
 - A Gaussian place error of 1 mm seats 49 of 60. A 2 mm error seats 18 of 60. Trusted seats are 39 and 13.
 - The same 1 mm place error seats 14 of 30 when contact stiffness and friction change.
@@ -76,7 +76,7 @@ Decisions, experiments, and notes for the labware simulation. Measured sizes and
 
 ### Separate runs
 
-The first pass printed every label from one script. These runs were then repeated one experiment at a time. The structured write-up of each experiment is now in [EXPERIMENTS.md](EXPERIMENTS.md): the question, what stayed fixed, what changed, the result, the reading, and the limit.
+The first pass printed every label from one script. These runs were then repeated one experiment at a time. The structured write-up of each experiment is now in [EXPERIMENTS.md](EXPERIMENTS.md): the question, what stayed fixed, what changed, the result, the discussion, and the limit.
 
 The dated notes above keep the history of those runs. The assumed-number sweep table is kept below, because it is the per-setting record for that sweep.
 
