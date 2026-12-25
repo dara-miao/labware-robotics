@@ -127,6 +127,14 @@ python3 -m venv .venv
 
 Leave that last command running, then open [http://127.0.0.1:8765](http://127.0.0.1:8765) in a browser on the same computer. If the repository is already cloned, start with `cd` into that folder.
 
+If port 8765 is already in use, open that address first. If you need this checkout to serve the page, start it on another port:
+
+```bash
+INSPECT_PORT=8766 .venv/bin/python scripts/inspect_app.py
+```
+
+Then open [http://127.0.0.1:8766](http://127.0.0.1:8766).
+
 On macOS, the MuJoCo window is:
 
 ```bash
