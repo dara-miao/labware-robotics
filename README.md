@@ -20,7 +20,10 @@ The bench scene loads. A scripted SO-101 motion picks the capped vial from the r
 
 ```bash
 .venv/bin/python scripts/run_pick.py
+.venv/bin/python scripts/run_trials.py
 ```
+
+`run_trials.py` repeats the place with small offsets and labels each attempt: seated, missed, slipped, dropped, rim, tilted, or unseated.
 
 ## Run it
 

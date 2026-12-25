@@ -26,19 +26,31 @@ class PickResult:
     vial_pos: np.ndarray
     upright: float
     reason: str
+    label: str = ""
+    grasped: bool = False
+    lifted: bool = False
+    held_at_place: bool = False
 
 
-def run_pick(model: mujoco.MjModel, data: mujoco.MjData) -> PickResult:
+def run_pick(
+    model: mujoco.MjModel,
+    data: mujoco.MjData,
+    grasp_offset: np.ndarray | None = None,
+    place_offset: np.ndarray | None = None,
+) -> PickResult:
     jaw = JawKinematics(model)
     _reset(model, data)
     _hold(model, data, 0.4)
 
+    grasp_xy = RACK_XY + (np.zeros(2) if grasp_offset is None else np.asarray(grasp_offset, dtype=float))
+    place_xy = HOLDER_XY + (np.zeros(2) if place_offset is None else np.asarray(place_offset, dtype=float))
+
     rack_open, rack_closed = _compensated_grasp(
-        model, data, jaw, np.array([*RACK_XY, GRASP_Z]), RACK_ABOVE_SEED
+        model, data, jaw, np.array([*grasp_xy, GRASP_Z]), RACK_ABOVE_SEED
     )
     rack_above = _above(model, data, jaw, rack_open, OPEN_GRIPPER)
     holder_open, holder_closed = _compensated_grasp(
-        model, data, jaw, np.array([*HOLDER_XY, PLACE_Z]), HOLDER_ABOVE_SEED
+        model, data, jaw, np.array([*place_xy, PLACE_Z]), HOLDER_ABOVE_SEED
     )
     holder_above = _above(model, data, jaw, holder_open, OPEN_GRIPPER)
 
@@ -46,21 +58,29 @@ def run_pick(model: mujoco.MjModel, data: mujoco.MjData) -> PickResult:
     _move(model, data, rack_open, 0.8)
     _move(model, data, rack_closed, 0.7)
     _hold(model, data, 0.2)
+    grasped = _vial_touches_gripper(model, data)
     lift = rack_above.copy()
     lift[5] = CLOSED_GRIPPER
     _move(model, data, lift, 1.0)
+    lifted = _vial_height(model, data) > 0.03
     carry = holder_above.copy()
     carry[5] = CLOSED_GRIPPER
     _move(model, data, carry, 1.0)
     place = holder_closed.copy()
     _move(model, data, place, 0.9)
     _hold(model, data, 0.2)
+    held_at_place = _vial_touches_gripper(model, data) and _vial_height(model, data) > 0.015
     opened = holder_open.copy()
     _move(model, data, opened, 0.5)
     retreat = holder_above.copy()
     _move(model, data, retreat, 0.8)
     _hold(model, data, 0.6)
-    return score_seat(model, data)
+    result = score_seat(model, data)
+    result.grasped = grasped
+    result.lifted = lifted
+    result.held_at_place = held_at_place
+    result.label = label_attempt(result)
+    return result
 
 
 def score_seat(model: mujoco.MjModel, data: mujoco.MjData) -> PickResult:
@@ -82,6 +102,28 @@ def score_seat(model: mujoco.MjModel, data: mujoco.MjData) -> PickResult:
     else:
         reason = "not down in the holder"
     return PickResult(False, pos, up, reason)
+
+
+def label_attempt(result: PickResult) -> str:
+    if result.seated:
+        return "seated"
+    if not result.grasped:
+        return "missed"
+    if not result.lifted:
+        return "slipped"
+    if not result.held_at_place:
+        return "dropped"
+    if result.reason == "tilted":
+        return "tilted"
+    xy_err = float(np.linalg.norm(result.vial_pos[:2] - HOLDER_XY))
+    if xy_err < 0.012:
+        return "rim"
+    return "unseated"
+
+
+def _vial_height(model: mujoco.MjModel, data: mujoco.MjData) -> float:
+    vial = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "vial")
+    return float(data.xpos[vial][2])
 
 
 def _compensated_grasp(model, data, jaw, vial_xyz, seed):
