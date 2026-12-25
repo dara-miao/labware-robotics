@@ -40,6 +40,10 @@ def guard_pick(
     model: mujoco.MjModel,
     grasp_offset: np.ndarray | None = None,
     place_offset: np.ndarray | None = None,
+    actuator_delay_s: float = 0.0,
+    recover: bool = False,
+    pose_noise_m: float = 0.0,
+    rng=None,
 ) -> dict:
     """Run one pick and flag contacts the arm should not produce."""
     data = mujoco.MjData(model)
@@ -88,6 +92,10 @@ def guard_pick(
             data,
             grasp_offset=grasp_offset,
             place_offset=place_offset,
+            actuator_delay_s=actuator_delay_s,
+            recover=recover,
+            pose_noise_m=pose_noise_m,
+            rng=rng,
         )
     finally:
         mujoco.mj_step = original
@@ -106,9 +114,15 @@ def guard_pick(
         "deepest_pair": deepest_pair,
         "foreign_contacts": sorted(foreign),
         "flags": flags,
+        "trustworthy": flags == [],
         "vial_pos": result.vial_pos,
         "upright": result.upright,
         "reason": result.reason,
+        "stage": result.stage,
+        "success": result.success,
+        "grasped": result.grasped,
+        "lifted": result.lifted,
+        "held_at_place": result.held_at_place,
     }
 
 

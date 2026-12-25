@@ -65,6 +65,54 @@ A sweep of the assumed numbers shows a narrow grasp. A grasp offset of 0.5 mm sl
 
 Liquid, powder, pipetting, uncapping, and a trained policy are outside the current work.
 
+## Open the inspector
+
+GitHub can show the demo video on this page. The live inspector runs on the computer that starts it. `http://127.0.0.1:8765` opens only in a browser on that same computer.
+
+The viewer shows four panels. Contact says whether the deepest touch stays within 1.5 mm. The success check shows the hole, the upright pose, and the release. The label says which stage broke: grasp, lift, carry, place, release, or done. The sim-to-real panel uses that same seat check and waits for real runs.
+
+Clone the repository, enter that folder, and check out the inspector branch. These commands fail if they are run from the home folder.
+
+```bash
+git clone https://github.com/dara-miao/labware-robotics.git
+cd labware-robotics
+git checkout cursor/sim-experiments-02b1
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/python scripts/inspect_app.py
+```
+
+Leave that last command running, then open [http://127.0.0.1:8765](http://127.0.0.1:8765) in a browser on the same computer. If the repository is already cloned, start with `cd` into that folder.
+
+On macOS, the MuJoCo window is:
+
+```bash
+.venv/bin/mjpython scripts/view.py
+```
+
+Keys: `1` contact, `2` success check, `3` failure label, `4` sim to real, `P` start pick-and-place, `F` lead-in holder, `N` 2 mm pose noise, `D` randomize and start pick-and-place, `R` reset. The browser inspector plays the pick-and-place, and it has light mode and dark mode.
+
+## Experiments
+
+The measured runs are in [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md). The short version:
+
+- The centered seat stays seated at a smaller timestep and with more solver iterations. A stiffer contact, a softer contact, an elliptic friction cone, and extra no-slip iterations change that seat.
+- The seven place-offset labels stay the same at timesteps 0.002, 0.001, and 0.0005. A 1 mm place offset in x still depends on the timestep.
+- A 1 mm error in the grasp and place targets slips the vial on the lift. With the place target alone, a 1 mm draw still seated.
+- An open lead-in above the holder turns four of the seven place offsets into seats. Those four seats all press more than 1.5 mm into the holder or the pad. The lower hole stays open.
+- One recovery motion seats a vial left on the rim. Those recovered seats also press more than 1.5 mm into the holder floor. The retry does not seat a vial that has already tipped.
+- Eight randomized episodes, covering mass, friction, damping, actuator delay, and pose, seat one vial.
+- The lift recording matches vial friction from 0.3 to 0.75. A drop into the holder identifies the contact time constant as 0.02 s.
+- The privileged view includes contact force. The sensor view uses joint positions and a noisy pose. Both use the same seat check.
+
+To repeat the runs:
+
+```bash
+.venv/bin/python scripts/run_experiments.py
+```
+
+The real measurement list is in [docs/MEASUREMENT_SHEET.md](docs/MEASUREMENT_SHEET.md).
+
 ## Run it
 
 Python 3.10 or newer.
