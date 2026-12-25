@@ -97,10 +97,10 @@ Keys: `1` contact, `2` success check, `3` failure label, `4` sim to real, `P` ru
 The measured runs are in [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md). The short version:
 
 - The centered seat stays seated at a smaller timestep and with more solver iterations. A stiffer contact, a softer contact, an elliptic friction cone, and extra no-slip iterations change that seat.
-- The seven place-offset labels stay the same at timesteps 0.002, 0.001, and 0.0005.
-- A 1 mm error in the grasp and place targets slips the vial on the lift.
-- An open lead-in above the holder turns four of the seven place offsets into seats. The lower hole stays open.
-- One recovery motion seats a vial left on the rim. It does not seat a vial that has already tipped.
+- The seven place-offset labels stay the same at timesteps 0.002, 0.001, and 0.0005. A 1 mm place offset in x still depends on the timestep.
+- A 1 mm error in the grasp and place targets slips the vial on the lift. With the place target alone, a 1 mm draw still seated.
+- An open lead-in above the holder turns four of the seven place offsets into seats. Those four seats all press more than 1.5 mm into the holder or the pad. The lower hole stays open.
+- One recovery motion seats a vial left on the rim. Those recovered seats also press more than 1.5 mm into the holder floor. The retry does not seat a vial that has already tipped.
 - Eight randomized episodes, covering mass, friction, damping, actuator delay, and pose, seat one vial.
 - The lift recording matches vial friction from 0.3 to 0.75. A drop into the holder identifies the contact time constant as 0.02 s.
 - The privileged view includes contact force. The sensor view uses joint positions and a noisy pose. Both use the same seat check.

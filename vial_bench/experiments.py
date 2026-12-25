@@ -13,6 +13,7 @@ from vial_bench.logbook import attempt_row, write_log
 from vial_bench.noise import run_pose_noise
 from vial_bench.observe import compare_observations
 from vial_bench.physics import tune_physics
+from vial_bench.pick import run_pick
 from vial_bench.randomize import run_randomized
 from vial_bench.recover import run_recovery
 from vial_bench.scene import load_model
@@ -30,8 +31,7 @@ def run_all(log_path: Path | None = None) -> dict:
     lead = load_model(lead_in=True)
     nominal = guard_pick(model)
     data = mujoco.MjData(model)
-    mujoco.mj_resetDataKeyframe(model, data, 0)
-    mujoco.mj_forward(model, data)
+    run_pick(model, data)
 
     physics = tune_physics(model)
     stability = run_stability(model)

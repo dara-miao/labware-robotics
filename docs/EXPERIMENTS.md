@@ -23,6 +23,8 @@ The default, smaller timesteps, and extra iterations keep the seat. A stiffer or
 
 The default place-offset batch was repeated at the default timestep, 1 ms, 0.5 ms, and with more solver iterations. All seven labels stayed the same: seated, tilted, tilted, rim, tilted, rim, rim.
 
+A 1 mm place offset in x is outside that batch, and it is not stable. At the default timestep it tilted, and the vial reached 5.09 mm into the bench. At 0.5 ms it seated, with 1.19 mm on the holder floor.
+
 ## Pose noise
 
 The grasp and place targets were shifted by a random amount up to the listed size.
@@ -37,11 +39,15 @@ The grasp and place targets were shifted by a random amount up to the listed siz
 
 A 1 mm error in the target is enough to lose the vial on the lift. The grasp is the first stage that breaks.
 
+Seed 1 was then split into grasp noise only and place noise only. At 1 mm, the grasp draw was about 0.02 mm in x and 0.90 mm in y, and the vial dropped during the carry. The place draw of about 0.71 mm in x and 0.90 mm in y still seated. At 2 mm, grasp noise slipped on the lift, and place noise still seated.
+
 ## Lead-in holder
 
 The lower hole stays the 8.25 mm opening. An open upper ring, 10.5 mm inside radius, sits above it. The mouth stays empty.
 
 The same place-offset batch changes from 1 seated, 3 tilted, and 3 rim to 4 seated and 3 tilted. The centered place still seats. The −3 mm x offset and both 3 mm y offsets now seat. The +3 mm x offset and both 6 mm offsets still tip.
+
+None of those four seated runs stayed within 1.5 mm. The centered seat reached 2.20 mm on the holder floor. The −3 mm x seat reached 2.87 mm on the holder floor. The +3 mm y seat reached 2.54 mm between a pad and the vial. The −3 mm y seat reached 2.16 mm on the holder floor. The lead-in changes the labels, and those new seats are not yet trustworthy contacts.
 
 ## Recovery
 
@@ -53,11 +59,13 @@ After a failed place, the arm tries one regrasp and a centered seat.
 | +3 mm y | rim | seated |
 | +6 mm x | rim | seated |
 
-A vial left on the rim can be picked again and seated. A vial that has already tipped is not recovered by this motion.
+A vial left on the rim can be picked again and seated. A vial that has already tipped is not recovered by this motion. Both recovered seats reached more than 1.5 mm on the holder floor, 3.05 mm and 2.64 mm.
 
 ## Domain randomization
 
 Eight episodes draw vial mass, vial friction, pad friction, joint damping, actuator delay, rack and holder pose, camera pose, and light. One episode seats. Four drop the vial. Three tip it. The scripted motion does not stay seated across that combined range. The camera and light changes do not enter the contact check.
+
+Delay and rack shift were then changed one at a time, with the controller given the rack pose. A 4 ms delay tipped the vial. Delays of 8 ms and 12 ms still seated. Rack shifts of 1 mm and 2 mm still seated. The combined failure is not yet assigned to one number.
 
 ## System identification
 
