@@ -9,25 +9,31 @@
   <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"/>
 
   <visual>
-    <headlight diffuse="0.6 0.6 0.6" ambient="0.35 0.35 0.35" specular="0 0 0"/>
-    <rgba haze="0.15 0.18 0.2 1"/>
+    <headlight diffuse="0.45 0.45 0.43" ambient="0.32 0.32 0.31" specular="0.1 0.1 0.1"/>
+    <rgba haze="0.70 0.73 0.76 1"/>
+    <quality shadowsize="2048" offsamples="4"/>
+    <map shadowclip="1" shadowscale="0.7"/>
     <global azimuth="140" elevation="-25" offwidth="1280" offheight="960"/>
   </visual>
 
   <asset>
-    <texture type="skybox" builtin="gradient" rgb1="0.72 0.76 0.8" rgb2="0.35 0.4 0.45" width="512" height="3072"/>
-    <texture type="2d" name="bench" builtin="checker" mark="edge" rgb1="0.78 0.76 0.72" rgb2="0.7 0.68 0.64" markrgb="0.55 0.53 0.5" width="300" height="300"/>
-    <material name="bench" texture="bench" texuniform="true" texrepeat="4 4" reflectance="0.05"/>
-    <material name="rack" rgba="0.25 0.28 0.32 1"/>
-    <material name="holder" rgba="0.35 0.38 0.42 1"/>
-    <material name="glass" rgba="0.75 0.86 0.9 0.45"/>
-    <material name="cap" rgba="0.12 0.12 0.12 1"/>
+    <texture type="skybox" builtin="gradient" rgb1="0.86 0.88 0.90" rgb2="0.62 0.66 0.70" width="512" height="3072"/>
+    <material name="bench" rgba="0.62 0.63 0.60 1" reflectance="0.04" specular="0.15" shininess="0.2"/>
+    <material name="bench_edge" rgba="0.55 0.56 0.54 1" specular="0.2" shininess="0.2"/>
+    <material name="wall" rgba="0.90 0.91 0.89 1"/>
+    <material name="rack" rgba="0.18 0.20 0.22 1" specular="0.35" shininess="0.4"/>
+    <material name="holder" rgba="0.62 0.64 0.66 1" specular="0.7" shininess="0.6" reflectance="0.15"/>
+    <material name="glass" rgba="0.82 0.90 0.93 0.38" specular="0.9" shininess="0.8" reflectance="0.2"/>
+    <material name="cap" rgba="0.08 0.08 0.09 1" specular="0.4" shininess="0.35"/>
   </asset>
 
   <worldbody>
-    <light pos="0.2 -0.3 0.8" dir="0 0.3 -1" directional="true"/>
-    <light pos="0.1 0.4 0.6" dir="0 -0.2 -1" directional="false"/>
-    <geom name="bench" type="plane" size="0.6 0.6 0.05" material="bench"/>
+    <light name="key" pos="0.15 -0.25 0.85" dir="0.05 0.2 -1" directional="true" castshadow="false" diffuse="0.45 0.44 0.42" specular="0.15 0.15 0.15"/>
+    <light name="fill" pos="-0.15 0.35 0.55" dir="0.2 -0.3 -1" directional="true" castshadow="false" diffuse="0.22 0.23 0.25"/>
+    <light name="rim" pos="0.45 0.15 0.40" dir="-0.4 -0.1 -0.6" directional="false" castshadow="false" diffuse="0.12 0.12 0.12"/>
+    <!-- Contact surface stays the bench top at z = 0. The slab below it is the table edge. -->
+    <geom name="bench" type="plane" size="0.7 0.5 0.05" material="bench"/>
+    <geom name="back_wall" type="box" size="0.7 0.012 0.35" pos="0.12 0.42 0.35" material="wall" contype="0" conaffinity="0" group="2"/>
 
     <!--
       Rack: one well. The vial stands in the well so it can be grasped later.
