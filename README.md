@@ -69,7 +69,7 @@ Liquid, powder, pipetting, uncapping, and a trained policy are outside the curre
 
 GitHub can show the demo video on this page. The live inspector runs on the computer that starts it. `http://127.0.0.1:8765` opens only in a browser on that same computer.
 
-The viewer shows four panels. Contact says whether the deepest touch stays within 1.5 mm. The success check shows the hole, the upright pose, and the release. The label says which stage broke: grasp, lift, carry, place, release, or done. The sim-to-real panel uses that same seat check and waits for real runs.
+The viewer shows four panels. Contact says whether the deepest touch stays within 1.5 mm. The success check shows the hole, the upright pose, and the release. The label says which stage broke: grasp, lift, carry, place, release, or done. The sim-to-real panel uses that same seat check and waits for real runs. Which of those numbers are sourced, borrowed, assumed, simulated, or sample values is listed in [docs/RESEARCH.md](docs/RESEARCH.md).
 
 Clone the repository and enter that folder. These commands fail if they are run from the home folder.
 
