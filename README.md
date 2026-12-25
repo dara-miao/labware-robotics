@@ -96,7 +96,8 @@ To open the viewer on macOS:
 - Arm: SO-101 follower from [TheRobotStudio/SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100), Apache 2.0, stored under `models/so101`.
 - Vial: 4 mL, 15 mm outer diameter, 45 mm capped height.
 - Rack and holder: open wells. The drawn walls and floors collide.
-- Bench: a lab table against a plain wall. The contact surface is the table top.
+- Bench: a lab table with legs, a tiled floor, walls, and a window. The contact surface is the table top. A bottle, a tray, and a notebook sit off the pick path. They are drawn only, and they do not collide.
+- Rack and holder holes stay open. The table, walls, and props do not cover those holes.
 - Grasp: the jaw meshes are drawn. Contact uses two small pads on the jaws. The raw jaw meshes slipped on the vial and sank into it.
 
 Code for the grasp, the scripted motion, the trial labels, the collision check, and the sweep is in `vial_bench/`. The scene file is `models/scene.xml`.

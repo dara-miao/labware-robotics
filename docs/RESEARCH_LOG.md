@@ -15,6 +15,7 @@ Decisions, experiments, and notes for the labware simulation. Measured sizes and
 - The research question is whether a failed seat is real contact or a simulator contact mistake, and which uncertain numbers decide whether the vial seats.
 - The drawn rack and holder must be the shapes that collide. A picture of a solid tube, with the vial placed into a hidden hole, is not an acceptable model.
 - The README is a project write-up: the question, the seating check, the labels, the current result, and how to run it.
+- The bench picture can look like a lab table. The rack and holder holes stay open, and the drawn collision shapes stay the ones that collide. Side props are visual only, so they do not change the pick.
 
 ### Experiments
 
@@ -36,6 +37,7 @@ Decisions, experiments, and notes for the labware simulation. Measured sizes and
 - A vial dropped straight into the open holder settles on the floor, upright, and stays in the hole.
 - After the vial settles in the rack, contact penetration against the rack floor is about 0.04 mm.
 - Offscreen MuJoCo rendering on the machine used for this build failed until the OpenGL context stopped requiring an accelerated pixel format. The interactive viewer still cannot open there. Shadows on that renderer left broken patches on the bench, so shadows are off.
+- The bench scene now has a finite table, legs, a tiled floor, walls, and a window. The contact surface is still the invisible plane at the table top. After that change, the nominal pick still seated the vial at about `[0.2199, -0.0547, 0.0030]`.
 
 ### Notes
 
