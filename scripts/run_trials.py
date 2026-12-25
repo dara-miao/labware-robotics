@@ -13,7 +13,11 @@ def main() -> None:
     model = mujoco.MjModel.from_xml_path(str(SCENE))
     rows = run_trials(model)
     for row in rows:
-        print(f"{row['label']:8} offset={row['place_offset']} reason={row['reason']}")
+        penetration_mm = round(row["deepest_penetration_m"] * 1000, 2)
+        print(
+            f"{row['label']:8} offset={row['place_offset']} reason={row['reason']} "
+            f"deep_mm={penetration_mm} flags={row['flags']}"
+        )
     print("counts:", dict(summarize(rows)))
 
 

@@ -7,7 +7,7 @@ from collections import Counter
 import mujoco
 import numpy as np
 
-from vial_bench.pick import run_pick
+from vial_bench.checks import guard_pick
 
 # Place offsets in metres. The first attempt is the nominal pose.
 DEFAULT_PLACE_OFFSETS = (
@@ -24,15 +24,17 @@ DEFAULT_PLACE_OFFSETS = (
 def run_trials(model: mujoco.MjModel, place_offsets=DEFAULT_PLACE_OFFSETS) -> list[dict]:
     rows = []
     for offset in place_offsets:
-        data = mujoco.MjData(model)
-        result = run_pick(model, data, place_offset=np.array(offset, dtype=float))
+        guard = guard_pick(model, place_offset=np.array(offset, dtype=float))
         rows.append(
             {
                 "place_offset": tuple(float(v) for v in offset),
-                "label": result.label,
-                "reason": result.reason,
-                "vial_pos": result.vial_pos.tolist(),
-                "upright": result.upright,
+                "label": guard["label"],
+                "reason": guard["reason"],
+                "vial_pos": guard["vial_pos"].tolist(),
+                "upright": guard["upright"],
+                "deepest_penetration_m": guard["deepest_penetration_m"],
+                "deepest_pair": guard["deepest_pair"],
+                "flags": guard["flags"],
             }
         )
     return rows

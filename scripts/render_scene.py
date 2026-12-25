@@ -32,7 +32,7 @@ def main() -> None:
             "The scene settled, but this machine has no usable OpenGL context "
             f"for offscreen rendering ({exc}). Open the viewer instead."
         ) from exc
-    for camera in ("bench", "top"):
+    for camera in ("bench", "wide", "room", "top"):
         renderer.update_scene(data, camera=camera)
         image = renderer.render()
         path = OUT / f"scene_{camera}.png"
