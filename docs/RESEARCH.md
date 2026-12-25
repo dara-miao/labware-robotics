@@ -77,3 +77,5 @@ On reset, the inspector places the vial in the rack and reads contacts before th
 The experiment guardrail also flags a vial touch with an arm geom other than the two pads, a peak vial force above 20 N, a post-release energy gain above 0.05 J/kg, and an unstable step. The browser inspector uses that same guardrail. A finished nominal run still reports no flags.
 
 The rack and holder openings were measured in the model: holder 8.25 mm to 8.42 mm, rack 8.51 mm to 8.81 mm. Those openings come from the assumed hole sizes, not from a physical rack or holder.
+
+Each experiment is written on its own in [EXPERIMENTS.md](EXPERIMENTS.md). The numbers above are the sources and the project rules those experiments use.
