@@ -32,6 +32,7 @@ Decisions, experiments, and notes for the labware simulation. Measured sizes and
 - After that label change, the default place-offset batch ends with 1 seated, 3 tilted, and 3 rim.
 - The same batch, with the contact guardrail on each attempt: the centered seat and both 6 mm rim results stay within 0.87 mm of penetration. The three tilted results reach 5.20 mm, 6.00 mm, and 5.54 mm between the bench and the vial. The +3 mm y rim reaches 1.57 mm between a pad and the vial.
 - Making only the bench contact stiffer reduces that impact depth and leaves the default batch labels unchanged. With bench `solref` time constant 0.004, the three tilted results reach 3.71 mm, 2.84 mm, and 2.79 mm. The penetration is smaller, and it is still deeper than 1.5 mm. The scene keeps the default contact.
+- Stiffening the vial contact does not keep the nominal seat. Vial `solref` 0.01 with a stiffer bench, and vial `solref` 0.008 or 0.004 alone, all change the centered place away from seated. A smaller timestep with the stiffer bench still leaves the tilted results near 3.9 mm.
 - A vial dropped straight into the open holder settles on the floor, upright, and stays in the hole.
 - After the vial settles in the rack, contact penetration against the rack floor is about 0.04 mm.
 - Offscreen MuJoCo rendering on the machine used for this build failed until the OpenGL context stopped requiring an accelerated pixel format. The interactive viewer still cannot open there. Shadows on that renderer left broken patches on the bench, so shadows are off.
