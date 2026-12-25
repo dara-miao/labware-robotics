@@ -43,8 +43,14 @@
     <material name="glass" rgba="0.78 0.88 0.92 0.32" specular="0.95" shininess="0.85" reflectance="0.22"/>
     <material name="cap" rgba="0.07 0.07 0.08 1" specular="0.35" shininess="0.3"/>
     <material name="amber" rgba="0.55 0.28 0.08 0.72" specular="0.7" shininess="0.55" reflectance="0.12"/>
+    <material name="liquid_blue" rgba="0.22 0.52 0.72 0.88" specular="0.55" shininess="0.45"/>
+    <material name="liquid_gold" rgba="0.78 0.58 0.16 0.9" specular="0.45" shininess="0.4"/>
+    <material name="liquid_rose" rgba="0.72 0.28 0.42 0.88" specular="0.45" shininess="0.4"/>
+    <material name="wash" rgba="0.93 0.94 0.94 1" specular="0.3" shininess="0.28"/>
     <material name="bottle_cap" rgba="0.12 0.12 0.13 1" specular="0.3" shininess="0.25"/>
     <material name="white_cap" rgba="0.92 0.93 0.93 1" specular="0.25" shininess="0.22"/>
+    <material name="plate_well" rgba="0.55 0.72 0.78 0.85" specular="0.4" shininess="0.35"/>
+    <material name="acrylic" rgba="0.82 0.88 0.90 0.28" specular="0.7" shininess="0.6" reflectance="0.12"/>
     <material name="label" rgba="0.93 0.90 0.78 1" specular="0.08" shininess="0.08"/>
     <material name="tray" rgba="0.75 0.77 0.78 1" specular="0.55" shininess="0.45" reflectance="0.1"/>
     <material name="paper" rgba="0.93 0.93 0.90 1" specular="0.05" shininess="0.05"/>
@@ -148,13 +154,69 @@
     <geom name="bottle_b_body" type="cylinder" size="0.014 0.022" pos="0.04 0.32 0.022" material="glass" contype="0" conaffinity="0"/>
     <geom name="bottle_b_neck" type="cylinder" size="0.006 0.007" pos="0.04 0.32 0.051" material="glass" contype="0" conaffinity="0"/>
     <geom name="bottle_b_cap" type="cylinder" size="0.008 0.005" pos="0.04 0.32 0.063" material="white_cap" contype="0" conaffinity="0"/>
+    <geom name="bottle_b_liquid" type="cylinder" size="0.011 0.012" pos="0.04 0.32 0.014" material="liquid_blue" contype="0" conaffinity="0"/>
+    <geom name="bottle_c_body" type="cylinder" size="0.016 0.026" pos="0.10 0.34 0.026" material="glass" contype="0" conaffinity="0"/>
+    <geom name="bottle_c_liquid" type="cylinder" size="0.013 0.014" pos="0.10 0.34 0.016" material="liquid_gold" contype="0" conaffinity="0"/>
+    <geom name="bottle_c_neck" type="cylinder" size="0.007 0.007" pos="0.10 0.34 0.059" material="glass" contype="0" conaffinity="0"/>
+    <geom name="bottle_c_cap" type="cylinder" size="0.009 0.005" pos="0.10 0.34 0.071" material="white_cap" contype="0" conaffinity="0"/>
+    <geom name="bottle_d_body" type="cylinder" size="0.015 0.024" pos="0.16 0.36 0.024" material="glass" contype="0" conaffinity="0"/>
+    <geom name="bottle_d_liquid" type="cylinder" size="0.012 0.013" pos="0.16 0.36 0.015" material="liquid_rose" contype="0" conaffinity="0"/>
+    <geom name="bottle_d_neck" type="cylinder" size="0.006 0.006" pos="0.16 0.36 0.054" material="glass" contype="0" conaffinity="0"/>
+    <geom name="bottle_d_cap" type="cylinder" size="0.008 0.005" pos="0.16 0.36 0.065" material="white_cap" contype="0" conaffinity="0"/>
+    <geom name="wash_body" type="cylinder" size="0.016 0.028" pos="-0.08 0.34 0.028" material="wash" contype="0" conaffinity="0"/>
+    <geom name="wash_cap" type="cylinder" size="0.010 0.006" pos="-0.08 0.34 0.062" material="white_cap" contype="0" conaffinity="0"/>
+    <geom name="wash_stem" type="capsule" size="0.0024" fromto="-0.08 0.34 0.066 -0.08 0.30 0.078" material="wash" contype="0" conaffinity="0"/>
+    <geom name="wash_spout" type="capsule" size="0.0018" fromto="-0.08 0.30 0.078 -0.055 0.275 0.070" material="tip" contype="0" conaffinity="0"/>
+    <geom name="flask_base" type="cylinder" size="0.022 0.010" pos="0.34 0.34 0.010" material="glass" contype="0" conaffinity="0"/>
+    <geom name="flask_mid" type="cylinder" size="0.016 0.012" pos="0.34 0.34 0.032" material="glass" contype="0" conaffinity="0"/>
+    <geom name="flask_neck" type="cylinder" size="0.007 0.012" pos="0.34 0.34 0.056" material="glass" contype="0" conaffinity="0"/>
+    <geom name="flask_liquid" type="cylinder" size="0.018 0.008" pos="0.34 0.34 0.010" material="liquid_blue" contype="0" conaffinity="0"/>
     <geom name="tray" type="box" size="0.045 0.030 0.004" pos="0.46 0.28 0.004" material="tray" contype="0" conaffinity="0"/>
     <geom name="tray_rim_n" type="box" size="0.045 0.002 0.006" pos="0.46 0.308 0.006" material="tray" contype="0" conaffinity="0"/>
     <geom name="tray_rim_s" type="box" size="0.045 0.002 0.006" pos="0.46 0.252 0.006" material="tray" contype="0" conaffinity="0"/>
     <geom name="tray_rim_e" type="box" size="0.002 0.028 0.006" pos="0.503 0.28 0.006" material="tray" contype="0" conaffinity="0"/>
     <geom name="tray_rim_w" type="box" size="0.002 0.028 0.006" pos="0.417 0.28 0.006" material="tray" contype="0" conaffinity="0"/>
-    <geom name="tip_box" type="box" size="0.032 0.022 0.014" pos="0.46 0.16 0.014" material="plastic" contype="0" conaffinity="0"/>
-    <geom name="tip_box_lid" type="box" size="0.032 0.022 0.002" pos="0.46 0.16 0.030" material="tip" contype="0" conaffinity="0"/>
+    <geom name="tip_box" type="box" size="0.034 0.024 0.010" pos="0.46 0.16 0.010" material="plastic" contype="0" conaffinity="0"/>
+    <geom name="tip_box_rim_n" type="box" size="0.034 0.002 0.006" pos="0.46 0.182 0.022" material="plastic" contype="0" conaffinity="0"/>
+    <geom name="tip_box_rim_s" type="box" size="0.034 0.002 0.006" pos="0.46 0.138 0.022" material="plastic" contype="0" conaffinity="0"/>
+    <geom name="tip_box_rim_e" type="box" size="0.002 0.022 0.006" pos="0.492 0.16 0.022" material="plastic" contype="0" conaffinity="0"/>
+    <geom name="tip_box_rim_w" type="box" size="0.002 0.022 0.006" pos="0.428 0.16 0.022" material="plastic" contype="0" conaffinity="0"/>
+    <geom name="tip_00" type="cylinder" size="0.0022 0.012" pos="0.438 0.148 0.024" material="tip" contype="0" conaffinity="0"/>
+    <geom name="tip_01" type="cylinder" size="0.0022 0.012" pos="0.448 0.148 0.024" material="tip" contype="0" conaffinity="0"/>
+    <geom name="tip_02" type="cylinder" size="0.0022 0.012" pos="0.458 0.148 0.024" material="tip" contype="0" conaffinity="0"/>
+    <geom name="tip_03" type="cylinder" size="0.0022 0.012" pos="0.468 0.148 0.024" material="tip" contype="0" conaffinity="0"/>
+    <geom name="tip_04" type="cylinder" size="0.0022 0.012" pos="0.478 0.148 0.024" material="tip" contype="0" conaffinity="0"/>
+    <geom name="tip_10" type="cylinder" size="0.0022 0.012" pos="0.438 0.160 0.024" material="tip" contype="0" conaffinity="0"/>
+    <geom name="tip_11" type="cylinder" size="0.0022 0.012" pos="0.448 0.160 0.024" material="tip" contype="0" conaffinity="0"/>
+    <geom name="tip_12" type="cylinder" size="0.0022 0.012" pos="0.458 0.160 0.024" material="tip" contype="0" conaffinity="0"/>
+    <geom name="tip_13" type="cylinder" size="0.0022 0.012" pos="0.468 0.160 0.024" material="tip" contype="0" conaffinity="0"/>
+    <geom name="tip_14" type="cylinder" size="0.0022 0.012" pos="0.478 0.160 0.024" material="tip" contype="0" conaffinity="0"/>
+    <geom name="tip_20" type="cylinder" size="0.0022 0.012" pos="0.438 0.172 0.024" material="tip" contype="0" conaffinity="0"/>
+    <geom name="tip_21" type="cylinder" size="0.0022 0.012" pos="0.448 0.172 0.024" material="tip" contype="0" conaffinity="0"/>
+    <geom name="tip_22" type="cylinder" size="0.0022 0.012" pos="0.458 0.172 0.024" material="tip" contype="0" conaffinity="0"/>
+    <geom name="tip_23" type="cylinder" size="0.0022 0.012" pos="0.468 0.172 0.024" material="tip" contype="0" conaffinity="0"/>
+    <geom name="tip_24" type="cylinder" size="0.0022 0.012" pos="0.478 0.172 0.024" material="tip" contype="0" conaffinity="0"/>
+    <geom name="well_plate" type="box" size="0.042 0.028 0.004" pos="0.50 0.04 0.004" material="plastic" contype="0" conaffinity="0"/>
+    <geom name="well_00" type="cylinder" size="0.0032 0.0025" pos="0.472 0.022 0.007" material="plate_well" contype="0" conaffinity="0"/>
+    <geom name="well_01" type="cylinder" size="0.0032 0.0025" pos="0.484 0.022 0.007" material="plate_well" contype="0" conaffinity="0"/>
+    <geom name="well_02" type="cylinder" size="0.0032 0.0025" pos="0.496 0.022 0.007" material="plate_well" contype="0" conaffinity="0"/>
+    <geom name="well_03" type="cylinder" size="0.0032 0.0025" pos="0.508 0.022 0.007" material="plate_well" contype="0" conaffinity="0"/>
+    <geom name="well_04" type="cylinder" size="0.0032 0.0025" pos="0.520 0.022 0.007" material="plate_well" contype="0" conaffinity="0"/>
+    <geom name="well_10" type="cylinder" size="0.0032 0.0025" pos="0.472 0.034 0.007" material="plate_well" contype="0" conaffinity="0"/>
+    <geom name="well_11" type="cylinder" size="0.0032 0.0025" pos="0.484 0.034 0.007" material="liquid_blue" contype="0" conaffinity="0"/>
+    <geom name="well_12" type="cylinder" size="0.0032 0.0025" pos="0.496 0.034 0.007" material="plate_well" contype="0" conaffinity="0"/>
+    <geom name="well_13" type="cylinder" size="0.0032 0.0025" pos="0.508 0.034 0.007" material="liquid_gold" contype="0" conaffinity="0"/>
+    <geom name="well_14" type="cylinder" size="0.0032 0.0025" pos="0.520 0.034 0.007" material="plate_well" contype="0" conaffinity="0"/>
+    <geom name="well_20" type="cylinder" size="0.0032 0.0025" pos="0.472 0.046 0.007" material="plate_well" contype="0" conaffinity="0"/>
+    <geom name="well_21" type="cylinder" size="0.0032 0.0025" pos="0.484 0.046 0.007" material="plate_well" contype="0" conaffinity="0"/>
+    <geom name="well_22" type="cylinder" size="0.0032 0.0025" pos="0.496 0.046 0.007" material="liquid_rose" contype="0" conaffinity="0"/>
+    <geom name="well_23" type="cylinder" size="0.0032 0.0025" pos="0.508 0.046 0.007" material="plate_well" contype="0" conaffinity="0"/>
+    <geom name="well_24" type="cylinder" size="0.0032 0.0025" pos="0.520 0.046 0.007" material="plate_well" contype="0" conaffinity="0"/>
+    <geom name="well_30" type="cylinder" size="0.0032 0.0025" pos="0.472 0.058 0.007" material="plate_well" contype="0" conaffinity="0"/>
+    <geom name="well_31" type="cylinder" size="0.0032 0.0025" pos="0.484 0.058 0.007" material="plate_well" contype="0" conaffinity="0"/>
+    <geom name="well_32" type="cylinder" size="0.0032 0.0025" pos="0.496 0.058 0.007" material="plate_well" contype="0" conaffinity="0"/>
+    <geom name="well_33" type="cylinder" size="0.0032 0.0025" pos="0.508 0.058 0.007" material="liquid_blue" contype="0" conaffinity="0"/>
+    <geom name="well_34" type="cylinder" size="0.0032 0.0025" pos="0.520 0.058 0.007" material="plate_well" contype="0" conaffinity="0"/>
     <geom name="pipette" type="capsule" size="0.005" fromto="0.40 -0.28 0.008 0.52 -0.22 0.008" material="plastic" contype="0" conaffinity="0"/>
     <geom name="pipette_tip" type="capsule" size="0.0022" fromto="0.52 -0.22 0.008 0.545 -0.208 0.008" material="tip" contype="0" conaffinity="0"/>
     <geom name="notebook" type="box" size="0.040 0.028 0.003" pos="0.02 -0.30 0.003" material="paper" contype="0" conaffinity="0"/>
