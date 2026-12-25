@@ -2,6 +2,51 @@
 
 These runs use the same scripted pick. A seat still means the vial is in the hole, upright, and still there after release. A contact is trustworthy when the deepest penetration stays within 1.5 mm, the vial stays above the bench, and the vial touches only the pads, the rack, and the holder.
 
+The question behind the runs is whether a failed seat is a real contact result or a simulator contact mistake, and which uncertain numbers decide whether the vial seats.
+
+Each experiment changes one thing, or one named set of things, and keeps the rest of the scene fixed. The tables below were checked again on the current scene. The full per-attempt notes are in [RESEARCH_LOG.md](RESEARCH_LOG.md).
+
+## What each run holds fixed
+
+- The SO-101, the 4 mL vial, the open rack, and the open holder.
+- The scripted motion: move above the rack, lower, close, lift, carry, lower, open, and retreat.
+- The seat check and the contact guardrail.
+- One change at a time, except the domain-randomization batch, which draws several numbers together.
+
+A seated label is kept only with the contact reading. A seat that sinks more than 1.5 mm is reported as seated and not trustworthy.
+
+## Nominal pick
+
+The centered pick seats the vial. The three seat checks pass. The deepest contact is 0.87 mm, between the rack floor and the vial body. The vial touches only the pads, the rack, and the holder. Later failures are compared with this run.
+
+## Place-offset batch
+
+The same motion is repeated with the place target shifted by 3 mm or 6 mm.
+
+| Place offset | Result | Deepest contact |
+| --- | --- | --- |
+| none | seated | 0.87 mm |
+| +3 mm in x | tilted | 5.20 mm, bench and vial |
+| −3 mm in x | tilted | 6.00 mm, bench and vial |
+| +3 mm in y | rim | 1.57 mm, pad and vial |
+| −3 mm in y | tilted | 5.54 mm, bench and vial |
+| +6 mm in x | rim | 0.87 mm |
+| +6 mm in y | rim | 0.87 mm |
+
+The batch ends with 1 seated, 3 tilted, and 3 rim. The centered place works. A 3 mm place error does not. The three tilted results sink into the bench during the fall, so those labels are not clean contact results. The two 6 mm rim results stay within 0.87 mm.
+
+## Collision check
+
+The holder opening measures 8.25 mm to 8.42 mm. The rack opening measures 8.51 mm to 8.81 mm. Both walls are closed around the hole, and both holes are empty. These openings come from the assumed hole sizes in the model. They have not been measured on a printed rack or holder.
+
+## Assumed-number sweep
+
+Each row is one scripted pick. The grasp is narrow. A grasp offset of 0.5 mm slips. Closing the gripper past 0.12 rad drops or slips the vial. Vial friction from 0.3 to 0.9 still seats the centered place. With the 15 mm vial, a holder hole of 7.60 mm tips the vial, and holes from 7.80 mm to 9.00 mm still seat. A 14.0 mm vial slips on the lift. A 15.5 mm vial lifts, then drops during the carry.
+
+A seated label can still include a deep contact. A 2 mm place offset in x seats and reaches 3.20 mm on the holder floor. Vial friction 0.9 seats and reaches 3.28 mm on the holder floor.
+
+The numbers that decided the nominal seat in this sweep are the grasp offset, the place offset, the closed gripper command, the vial diameter, and the holder hole.
+
 ## Contact and solver tuning
 
 The centered place under each setting:
@@ -19,15 +64,17 @@ The centered place under each setting:
 
 The default, smaller timesteps, and extra iterations keep the seat. A stiffer or softer contact drops the vial during the carry and sinks into the scene, so those labels are not trustworthy. The elliptic cone tips the vial with a shallow contact. That label can be a real contact result. The no-slip setting also tips the vial, and the contact is deep, so that label is not trustworthy.
 
+Contact outcomes in robotics simulation can change with the contact model, the solver, and the timestep ([Le Lidec et al., 2024](https://arxiv.org/abs/2304.06372)). This check is here for that reason. Each setting was run once, on the centered pick.
+
 ## Label stability
 
 The default place-offset batch was repeated at the default timestep, 1 ms, 0.5 ms, and with more solver iterations. All seven labels stayed the same: seated, tilted, tilted, rim, tilted, rim, rim.
 
-A 1 mm place offset in x is outside that batch, and it is not stable. At the default timestep it tilted, and the vial reached 5.09 mm into the bench. At 0.5 ms it seated, with 1.19 mm on the holder floor.
+A 1 mm place offset in x is outside that batch, and it is not stable. At the default timestep it tilted, and the vial reached 5.09 mm into the bench. At 0.5 ms it seated, with 1.19 mm on the holder floor. That one failure depends on the timestep.
 
 ## Pose noise
 
-The grasp and place targets were shifted by a random amount up to the listed size.
+The grasp and place targets were shifted by a random amount up to the listed size. Each size used three seeds.
 
 | Target noise | Seeds | Result |
 | --- | --- | --- |
@@ -40,6 +87,8 @@ The grasp and place targets were shifted by a random amount up to the listed siz
 A 1 mm error in the target is enough to lose the vial on the lift. The grasp is the first stage that breaks.
 
 Seed 1 was then split into grasp noise only and place noise only. At 1 mm, the grasp draw was about 0.02 mm in x and 0.90 mm in y, and the vial dropped during the carry. The place draw of about 0.71 mm in x and 0.90 mm in y still seated. At 2 mm, grasp noise slipped on the lift, and place noise still seated.
+
+Pose error of 1 mm to 2 mm is also used as a controlled disturbance in peg-in-hole tests ([Van Wyk et al., 2018](https://doi.org/10.1109/TRO.2018.2791591)). Three seeds are enough to show that this grasp fails at 1 mm. They are not a success-rate study.
 
 ## Lead-in holder
 
@@ -63,9 +112,11 @@ A vial left on the rim can be picked again and seated. A vial that has already t
 
 ## Domain randomization
 
-Eight episodes draw vial mass, vial friction, pad friction, joint damping, actuator delay, rack and holder pose, camera pose, and light. One episode seats. Four drop the vial. Three tip it. The scripted motion does not stay seated across that combined range. The camera and light changes do not enter the contact check.
+Eight episodes draw vial mass, vial friction, pad friction, joint damping, actuator delay, rack and holder pose, camera pose, and light. One episode seats. Four drop the vial. Three tip it. The scripted motion does not stay seated across that combined range. The camera and light changes do not enter the contact check, because this controller does not use the image.
 
 Delay and rack shift were then changed one at a time, with the controller given the rack pose. A 4 ms delay tipped the vial. Delays of 8 ms and 12 ms still seated. Rack shifts of 1 mm and 2 mm still seated. The combined failure is not yet assigned to one number.
+
+Randomizing mass, friction, delay, and pose is a standard way to test whether a simulated result depends on one guessed set of numbers ([Peng et al., 2018](https://arxiv.org/abs/1710.06537); [Muratore et al., 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9038844/)). Those papers use randomization to train a controller. This batch uses it only as a robustness check of the scripted pick. Eight episodes show that the combined draw usually loses the seat. They do not estimate a success rate.
 
 ## System identification
 
@@ -73,10 +124,39 @@ The recorded lift height matches vial friction 0.3, 0.45, 0.6, and 0.75. Frictio
 
 A drop into the holder does identify the contact time constant. The recorded drop matches 0.02 s. A 0.008 s contact and a 0.04 s contact both leave a height error.
 
+Both recordings were made in this same simulator. The fit shows which number the recorded motion can recover. It does not identify a real vial or a real contact. A contact parameter is identifiable only when the motion excites it ([Fazeli et al., 2017](https://journals.sagepub.com/doi/10.1177/0278364917698749)). The lift height does not excite vial friction inside 0.3 to 0.75.
+
 ## Privileged signals and sensor signals
 
-The privileged view includes the exact vial pose, the contact force, and the penetration. The sensor view includes the joint positions and a noisy vial pose, and it does not include the contact force. Both views use the same three-part seat check. With no pose noise, they agree on the seated vial.
+The privileged view includes the exact vial pose, the contact force, and the penetration. The sensor view includes the joint positions and a noisy vial pose, and it does not include the contact force. Both views use the same three-part seat check. With no pose noise, they agree on the seated vial. One draw with 3 mm of sensor noise also agreed. The seat window is 4 mm, so that one draw is not a noise study.
 
 ## Sim to real
 
 The real comparison is waiting for SO-101 runs. The real log needs the label, the stage, the success checks, the vial position, the upright score, and whether the gripper has released. The measurement list is in [MEASUREMENT_SHEET.md](MEASUREMENT_SHEET.md).
+
+A simulated seat is not yet a real seat. Contact in a manipulation simulator can disagree with the real arm even when the commanded motion is the same ([Collins, Howard, and Leitner, 2019](https://arxiv.org/abs/1811.01484)). Laboratory vial insertion is also usually scored on repeated real attempts, with success meaning the vial is fully inserted before release ([Butterworth et al., 2023](https://arxiv.org/abs/2307.00671)). This project uses the same kind of release check, and it still needs the real attempts.
+
+## What these runs support
+
+- The centered simulated pick seats, and that contact stays within 0.87 mm.
+- The grasp is the narrow part of the motion. A 0.5 mm grasp offset, or 1 mm of target noise, loses the vial.
+- A 3 mm or 6 mm place offset does not seat in the default batch.
+- The 3 mm and 6 mm labels stay the same when the timestep or the solver iteration count changes. A 1 mm place offset in x does not.
+- A better seat count is not enough. The lead-in seats and the recovered seats still press more than 1.5 mm.
+- The scripted pick does not stay seated when mass, friction, delay, and pose are drawn together.
+
+## Limits
+
+- Most settings were run once. Pose noise used three seeds. Randomization used eight episodes.
+- The 1.5 mm trust limit, the 4 mm hole window, and the 0.95 upright score are project rules. They are listed in [RESEARCH.md](RESEARCH.md).
+- No real SO-101 attempt has been compared yet.
+- The system-identification traces come from this simulator.
+
+To repeat the runs:
+
+```bash
+.venv/bin/python scripts/run_experiments.py
+.venv/bin/python scripts/run_sweep.py
+.venv/bin/python scripts/run_trials.py
+.venv/bin/python scripts/run_checks.py
+```
