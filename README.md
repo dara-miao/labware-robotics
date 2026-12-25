@@ -67,23 +67,25 @@ Liquid, powder, pipetting, uncapping, and a trained policy are outside the curre
 
 ## Open the inspector
 
+GitHub can show the demo video on this page. The live inspector runs on the computer that starts it. `http://127.0.0.1:8765` opens only in a browser on that same computer.
+
 The viewer shows four panels. Contact says whether the deepest touch stays within 1.5 mm. The success check shows the hole, the upright pose, and the release. The label says which stage broke: grasp, lift, carry, place, release, or done. The sim-to-real panel uses that same seat check and waits for real runs.
 
-On macOS:
+From the repository folder, after the install in [Run it](#run-it):
+
+```bash
+.venv/bin/python scripts/inspect_app.py
+```
+
+Leave that command running, then open [http://127.0.0.1:8765](http://127.0.0.1:8765) in a browser on the same computer.
+
+On macOS, the MuJoCo window is:
 
 ```bash
 .venv/bin/mjpython scripts/view.py
 ```
 
 Keys: `1` contact, `2` success check, `3` failure label, `4` sim to real, `P` run the pick, `F` lead-in holder, `N` 2 mm pose noise, `D` randomize and pick, `R` reset.
-
-A browser view of the same panels:
-
-```bash
-.venv/bin/python scripts/inspect_app.py
-```
-
-Then open `http://127.0.0.1:8765`.
 
 ## Experiments
 
