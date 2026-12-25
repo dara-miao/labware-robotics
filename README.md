@@ -1,8 +1,8 @@
-# Vial bench
+# Labware robotics
 
-A MuJoCo scene of an SO-101 arm at a chemistry bench. The task is simple: pick a capped vial out of a rack, carry it, and put it into a holder.
+A robotics project for handling labware. The first scene is a MuJoCo simulation of an SO-101 arm: pick a capped vial out of a rack, carry it, and put it into a holder.
 
-This is the first slice of a larger project. The simulation comes first. The same task is planned later on a real SO-101.
+The simulation comes first. The same task is planned later on a real SO-101.
 
 ## What this scene is for
 

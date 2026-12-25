@@ -4,7 +4,7 @@
 
 Build the simulation first.
 
-The scene is an SO-101 at a bench. The task is to pick a capped vial from a rack and seat it in a holder. Seated means the vial is in the hole, upright, and still there after release.
+The project is labware robotics. The first scene is an SO-101 at a lab table. The task is to pick a capped vial from a rack and seat it in a holder. Seated means the vial is in the hole, upright, and still there after release.
 
 ## Later
 

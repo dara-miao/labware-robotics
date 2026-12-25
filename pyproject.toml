@@ -1,7 +1,7 @@
 [project]
-name = "vial-bench"
+name = "labware-robotics"
 version = "0.1.0"
-description = "MuJoCo bench scene for picking a capped vial from a rack and seating it in a holder."
+description = "Robotics project for handling labware, starting with an SO-101 vial pick and place."
 requires-python = ">=3.10"
 dependencies = [
   "mujoco>=3.2",
