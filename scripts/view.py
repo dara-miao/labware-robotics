@@ -8,9 +8,9 @@ Keys:
     2  success check
     3  failure label and stage
     4  sim-to-real path
-    P  run the pick
+    P  start pick-and-place
     F  switch the lead-in holder
-    D  randomize one episode
+    D  randomize and start pick-and-place
     N  add 2 mm pose noise
     R  reset
 """
