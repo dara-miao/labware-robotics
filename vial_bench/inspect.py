@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import mujoco
 
+from vial_bench.checks import ContactAudit
 from vial_bench.observe import compare_observations
 from vial_bench.pick import score_seat, stage_of
 from vial_bench.sim2real import compare_sim_to_real
@@ -18,7 +19,10 @@ class Inspector:
         self.last_guard = None
         self.deepest = 0.0
         self.deepest_pair = ("", "")
+        self.peak_force_n = 0.0
+        self.energy_gain = 0.0
         self.flags = []
+        self.audit = None
 
     def toggle(self, name: str) -> None:
         attr = {
@@ -29,31 +33,33 @@ class Inspector:
         }[name]
         setattr(self, attr, not getattr(self, attr))
 
+    def reset_audit(self, model: mujoco.MjModel) -> None:
+        self.audit = ContactAudit(model)
+        self.last_guard = None
+        self.deepest = 0.0
+        self.deepest_pair = ("", "")
+        self.peak_force_n = 0.0
+        self.energy_gain = 0.0
+        self.flags = []
+
     def note_contacts(self, model: mujoco.MjModel, data: mujoco.MjData) -> None:
-        deepest = 0.0
-        pair = ("", "")
-        for index in range(data.ncon):
-            contact = data.contact[index]
-            if contact.dist < deepest:
-                deepest = float(contact.dist)
-                pair = (
-                    mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_GEOM, contact.geom1) or "",
-                    mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_GEOM, contact.geom2) or "",
-                )
-        self.deepest = deepest
-        self.deepest_pair = pair
-        flags = []
-        if deepest < -0.0015:
-            flags.append("penetration")
+        if self.audit is None:
+            self.audit = ContactAudit(model)
+        self.audit(model, data)
         vial = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "vial")
-        if data.xpos[vial][2] < -0.001:
-            flags.append("below_bench")
-        self.flags = flags
+        reading = self.audit.snapshot(float(data.xpos[vial][2]))
+        self.deepest = reading["deepest_penetration_m"]
+        self.deepest_pair = tuple(reading["deepest_pair"])
+        self.peak_force_n = reading["peak_force_n"]
+        self.energy_gain = reading["energy_gain"]
+        self.flags = list(reading["flags"])
 
     def finish(self, guard: dict) -> None:
         self.last_guard = guard
         self.deepest = guard["deepest_penetration_m"]
         self.deepest_pair = tuple(guard["deepest_pair"])
+        self.peak_force_n = float(guard.get("peak_force_n", 0.0))
+        self.energy_gain = float(guard.get("energy_gain", 0.0))
         self.flags = list(guard["flags"])
 
     def overlay(self, model: mujoco.MjModel, data: mujoco.MjData) -> list[tuple]:
@@ -79,6 +85,7 @@ class Inspector:
             flags = self.last_guard["flags"]
             deepest = self.last_guard["deepest_penetration_m"]
             pair = self.last_guard["deepest_pair"]
+            peak_force = self.last_guard.get("peak_force_n", self.peak_force_n)
         else:
             label = "running" if not scored.seated else "seated"
             stage = scored.stage
@@ -87,6 +94,7 @@ class Inspector:
             flags = self.flags
             deepest = self.deepest
             pair = self.deepest_pair
+            peak_force = self.peak_force_n
 
         texts = []
         font = mujoco.mjtFontScale.mjFONTSCALE_150
@@ -98,6 +106,7 @@ class Inspector:
                 f"{'Trustworthy' if trustworthy else 'Check contact'}\n"
                 f"Deepest {abs(deepest) * 1000:.2f} mm\n"
                 f"{pair[0] or 'none'} / {pair[1] or 'none'}\n"
+                f"Peak force {peak_force:.2f} N\n"
                 f"{'No flags' if not flags else ', '.join(flags)}",
             ))
         if self.show_success:
@@ -144,6 +153,8 @@ class Inspector:
                 "trustworthy": (self.flags == []) if guard is None else guard["trustworthy"],
                 "deepest_penetration_m": self.deepest if guard is None else guard["deepest_penetration_m"],
                 "deepest_pair": list(self.deepest_pair if guard is None else guard["deepest_pair"]),
+                "peak_force_n": self.peak_force_n if guard is None else guard.get("peak_force_n", self.peak_force_n),
+                "energy_gain": self.energy_gain if guard is None else guard.get("energy_gain", self.energy_gain),
                 "flags": self.flags if guard is None else guard["flags"],
             },
             "success": {

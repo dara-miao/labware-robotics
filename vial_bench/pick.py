@@ -50,9 +50,10 @@ def run_pick(
     recover: bool = False,
     pose_noise_m: float = 0.0,
     rng: np.random.Generator | None = None,
+    start_nudge_m: float = 0.0,
 ) -> PickResult:
     jaw = JawKinematics(model)
-    _reset(model, data)
+    _reset(model, data, start_nudge_m=start_nudge_m)
     control = _Control(model, data, actuator_delay_s, on_step)
     control.hold(0.4)
 
@@ -309,14 +310,14 @@ def _mid_at(model, data, jaw, q) -> np.ndarray:
     return mid
 
 
-def _reset(model: mujoco.MjModel, data: mujoco.MjData) -> None:
+def _reset(model: mujoco.MjModel, data: mujoco.MjData, start_nudge_m: float = 0.0) -> None:
     mujoco.mj_resetDataKeyframe(model, data, 0)
     data.ctrl[:] = data.qpos[: model.nu]
     mujoco.mj_forward(model, data)
     rack = _body_xy(model, data, "rack")
     joint = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "vial_free")
     qadr = model.jnt_qposadr[joint]
-    data.qpos[qadr : qadr + 3] = [rack[0], rack[1], 0.005]
+    data.qpos[qadr : qadr + 3] = [rack[0] + float(start_nudge_m), rack[1], 0.005]
     data.qpos[qadr + 3 : qadr + 7] = [1, 0, 0, 0]
     data.qvel[:] = 0
     mujoco.mj_forward(model, data)

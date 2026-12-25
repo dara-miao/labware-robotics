@@ -59,7 +59,9 @@ The browser inspector reads the live MuJoCo state. A depth, a pose, or a yes/no 
 | --- | --- | --- | --- |
 | Deepest contact | The most negative MuJoCo `contact.dist` seen so far, shown in millimetres | simulated | [MuJoCo computation](https://mujoco.readthedocs.io/en/stable/computation/#contact): contact distance is positive when separated, zero when touching, and negative when penetrating. [mjContact.dist](https://mujoco.readthedocs.io/en/stable/APIreference/APItypes.html#mjcontact) |
 | Deepest pair | The two geom names on that contact | simulated | same MuJoCo contact record |
-| Trustworthy, 1.5 mm | Deepest penetration stays within 1.5 mm, and the vial stays above the bench | assumed | Chosen for this project. MuJoCo does not define a 1.5 mm trust limit. The nominal pick measured 0.87 mm between the rack floor and the vial body. |
+| Trustworthy, 1.5 mm | Deepest penetration stays within 1.5 mm, the peak vial force stays within 20 N, the post-release energy gain stays within 0.05 J/kg, the step stays stable, and the vial stays above the bench | assumed | Chosen for this project. MuJoCo does not define these trust limits. The nominal pick measured 0.87 mm between the rack floor and the vial body, and 0.88 N peak vial force. |
+| Peak vial force, 20 N | Sum of the normal contact forces on the vial in one step | assumed | Chosen for this project. On the current place batch the peak stayed between 0.88 N and 2.88 N. The SO-101 actuator force range in the model is 3.35 N·m, which is a joint torque, not a contact-force limit. |
+| Energy gain, 0.05 J/kg | After the last pad contact, the rise in `0.5 v^2 + g z` at the vial center of mass | assumed | Chosen for this project. On the current place batch the gain stayed at or below 0.00055 J/kg. The check uses the center of mass, because the vial bottom can rise while the vial tips. |
 | Below the bench | Vial height below -1 mm | assumed | Project rule |
 | In the hole | Horizontal error under 4 mm, and vial height between 1 mm and 10 mm | assumed | Project rule. The holder hole radius, 8.25 mm, is also assumed. |
 | Upright | The vial axis score is above 0.95 | assumed | Project rule. 0.95 is about 18 degrees from vertical. |
@@ -72,6 +74,8 @@ The browser inspector reads the live MuJoCo state. A depth, a pose, or a yes/no 
 
 On reset, the inspector places the vial in the rack and reads contacts before the vial settles. That idle depth can show 0.00 mm. After the vial settles in the rack, the rack-floor contact is about 0.05 mm.
 
-The experiment guardrail also flags a vial touch with an arm geom other than the two pads. The browser inspector currently flags penetration deeper than 1.5 mm and a vial below the bench. A finished nominal run still reports no foreign contacts.
+The experiment guardrail also flags a vial touch with an arm geom other than the two pads, a peak vial force above 20 N, a post-release energy gain above 0.05 J/kg, and an unstable step. The browser inspector uses that same guardrail. A finished nominal run still reports no flags.
 
 The rack and holder openings were measured in the model: holder 8.25 mm to 8.42 mm, rack 8.51 mm to 8.81 mm. Those openings come from the assumed hole sizes, not from a physical rack or holder.
+
+Each experiment is written on its own in [EXPERIMENTS.md](EXPERIMENTS.md). The numbers above are the sources and the project rules those experiments use.

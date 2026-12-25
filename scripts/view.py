@@ -21,7 +21,7 @@ import mujoco
 import mujoco.viewer
 import numpy as np
 
-from vial_bench.checks import MAX_PENETRATION
+from vial_bench.checks import ContactAudit
 from vial_bench.inspect import Inspector
 from vial_bench.pick import run_pick
 from vial_bench.randomize import apply_randomization, restore_random, snapshot_random
@@ -66,7 +66,7 @@ def main() -> None:
         data = mujoco.MjData(model)
         saved = snapshot_random(model)
         _reset(model, data)
-        inspector.last_guard = None
+        inspector.reset_audit(model)
         state["reload"] = False
         state["reset"] = False
         rng = np.random.default_rng(3)
@@ -76,7 +76,7 @@ def main() -> None:
                 if state["reset"]:
                     restore_random(model, saved)
                     _reset(model, data)
-                    inspector.last_guard = None
+                    inspector.reset_audit(model)
                     state["reset"] = False
                 if state["run_pick"]:
                     delay = 0.0
@@ -107,19 +107,11 @@ def main() -> None:
 
 
 def _run_visible_pick(model, data, viewer, inspector, delay, noise, rng) -> dict:
-    deepest = 0.0
-    deepest_pair = ("", "")
+    audit = ContactAudit(model)
+    inspector.reset_audit(model)
 
     def on_step(step_model, step_data):
-        nonlocal deepest, deepest_pair
-        for index in range(step_data.ncon):
-            contact = step_data.contact[index]
-            if contact.dist < deepest:
-                deepest = float(contact.dist)
-                deepest_pair = (
-                    mujoco.mj_id2name(step_model, mujoco.mjtObj.mjOBJ_GEOM, contact.geom1) or "",
-                    mujoco.mj_id2name(step_model, mujoco.mjtObj.mjOBJ_GEOM, contact.geom2) or "",
-                )
+        audit(step_model, step_data)
         inspector.note_contacts(step_model, step_data)
         if viewer.is_running():
             with viewer.lock():
@@ -134,21 +126,19 @@ def _run_visible_pick(model, data, viewer, inspector, delay, noise, rng) -> dict
         rng=rng,
         on_step=on_step,
     )
-    flags = []
-    if deepest < -MAX_PENETRATION:
-        flags.append("penetration")
-    if result.vial_pos[2] < -0.001:
-        flags.append("below_bench")
+    reading = audit.snapshot(float(result.vial_pos[2]))
     return {
         "label": result.label,
         "stage": result.stage,
         "seated": result.seated,
         "reason": result.reason,
         "success": result.success,
-        "trustworthy": flags == [],
-        "flags": flags,
-        "deepest_penetration_m": deepest,
-        "deepest_pair": deepest_pair,
+        "trustworthy": reading["trustworthy"],
+        "flags": reading["flags"],
+        "deepest_penetration_m": reading["deepest_penetration_m"],
+        "deepest_pair": reading["deepest_pair"],
+        "peak_force_n": reading["peak_force_n"],
+        "energy_gain": reading["energy_gain"],
     }
 
 

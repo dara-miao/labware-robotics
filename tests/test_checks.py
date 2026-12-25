@@ -33,6 +33,16 @@ def test_nominal_pick_has_no_impossible_contact():
     assert guard["seated"]
     assert guard["flags"] == []
     assert guard["foreign_contacts"] == []
+    assert guard["peak_force_n"] < 20.0
+    assert guard["energy_gain"] < 0.05
+
+
+def test_tipped_place_flags_deep_penetration():
+    model = mujoco.MjModel.from_xml_path(str(SCENE))
+    guard = guard_pick(model, place_offset=[0.003, 0.0])
+    assert guard["label"] == "tilted"
+    assert "penetration" in guard["flags"]
+    assert not guard["trustworthy"]
 
 
 def test_nominal_carry_is_recorded_before_the_place():

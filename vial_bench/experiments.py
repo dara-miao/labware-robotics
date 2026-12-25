@@ -9,6 +9,7 @@ import mujoco
 
 from vial_bench.checks import guard_pick
 from vial_bench.fixture import check_lead_in, run_fixture_batch
+from vial_bench.geometry import run_geometry
 from vial_bench.logbook import attempt_row, write_log
 from vial_bench.noise import run_pose_noise
 from vial_bench.observe import compare_observations
@@ -16,6 +17,7 @@ from vial_bench.physics import tune_physics
 from vial_bench.pick import run_pick
 from vial_bench.randomize import run_randomized
 from vial_bench.recover import run_recovery
+from vial_bench.repeat import run_negative_control, run_noise_floor, run_repeats
 from vial_bench.scene import load_model
 from vial_bench.sim2real import compare_sim_to_real
 from vial_bench.stability import run_stability
@@ -43,6 +45,10 @@ def run_all(log_path: Path | None = None) -> dict:
     observations = compare_observations(model, data)
     baseline = run_trials(model)
     sim2real = compare_sim_to_real(baseline)
+    repeats = run_repeats(model)
+    noise_floor = run_noise_floor(model)
+    negative = run_negative_control(model)
+    geometry = run_geometry()
 
     rows = [attempt_row("nominal", nominal)]
     for row in physics:
@@ -57,6 +63,15 @@ def run_all(log_path: Path | None = None) -> dict:
         rows.append({"experiment": "recovery", **row, "source": "simulation"})
     for row in randomized:
         rows.append({"experiment": "randomize", **row, "source": "simulation"})
+    for row in repeats["baseline"]:
+        rows.append({"experiment": "repeat", **row, "source": "simulation"})
+    for row in noise_floor["baseline"]:
+        rows.append({"experiment": "noise_floor", **row, "source": "simulation"})
+    for row in negative["baseline"]:
+        rows.append({"experiment": "negative_control", **row, "source": "simulation"})
+    for variant in geometry["rows"]:
+        for row in variant["attempts"]:
+            rows.append({"experiment": "geometry", "variant": variant["variant"], **row, "source": "simulation"})
     path = write_log(LOG_PATH if log_path is None else log_path, rows)
 
     return {
@@ -77,6 +92,10 @@ def run_all(log_path: Path | None = None) -> dict:
         "sysid": sysid,
         "observations": observations,
         "sim2real": sim2real,
+        "repeats": repeats,
+        "noise_floor": noise_floor,
+        "negative_control": negative,
+        "geometry": geometry,
         "baseline_counts": dict(Counter(row["label"] for row in baseline)),
         "log_path": str(path),
     }

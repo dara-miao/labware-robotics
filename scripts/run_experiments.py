@@ -38,6 +38,31 @@ def main() -> None:
     )
     print("observations agree:", result["observations"]["success_agrees"])
     print("sim2real:", result["sim2real"]["status"])
+    print(
+        "repeats:",
+        result["repeats"]["changed_count"],
+        "changed",
+        result["repeats"]["labels_before"],
+    )
+    print(
+        "noise floor:",
+        result["noise_floor"]["nudge_m"],
+        result["noise_floor"]["changed_count"],
+        "changed",
+        result["noise_floor"]["labels_after"],
+    )
+    print(
+        "negative control:",
+        result["negative_control"]["changed_count"],
+        "changed",
+        result["negative_control"]["labels_after"],
+    )
+    print("geometry nominal survives:", result["geometry"]["nominal_survives"])
+    for row in result["geometry"]["rows"]:
+        print(
+            f"  {row['variant']:12} changed={row['changed_from_boxes_16']} "
+            f"labels={row['labels']} holder_closed={row['holder_closed']}"
+        )
     print("log:", result["log_path"])
 
 
