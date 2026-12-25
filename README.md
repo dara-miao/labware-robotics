@@ -1,40 +1,66 @@
 # Labware robotics
 
-A robotics project for handling labware. The first scene is a MuJoCo simulation of an SO-101 arm: pick a capped vial out of a rack, carry it, and put it into a holder.
+MuJoCo simulation of an SO-101 arm moving a capped vial. The arm picks the vial out of a rack, carries it, and seats it in a holder.
 
-The simulation comes first. The same task is planned later on a real SO-101.
+A place counts as seated only when all three are true:
 
-## What this scene is for
+- the vial is down in the holder hole
+- the vial is upright
+- the vial is still there after the gripper opens and the arm moves away
 
-The arm has to finish with the vial sitting properly in the holder: down in the hole, upright, and still there after the gripper lets go. A failed place can be a missed grasp, a slip, a drop, a hit on the rim, a tilted vial, or a vial that slides out after release.
+## Current result
 
-The later question is whether a failed place is real contact, or a mistake in the hidden collision shapes the simulator uses. Version 1 only builds the bench.
+A scripted motion seats the vial when the place target is the holder centre. After release, the vial stays in the holder, upright.
 
-## What the role is, and what this is not
+The same motion is then repeated with the place target shifted by a few millimetres. Each attempt gets one label:
 
-Warp’s robot-learning work is broader than this move. Their hiring pages describe chemistry tasks with labware, caps, liquids, powders, and instruments, plus learning from demonstrations and checking failures on real robots. This repo starts with one rigid-labware step, because that step can be scored honestly before liquids, a learned policy, or the real arm.
+| Label | Meaning |
+| --- | --- |
+| seated | In the hole, upright, and the gripper is clear |
+| missed | The gripper never touched the vial |
+| slipped | The gripper touched the vial, and the vial was not lifted |
+| dropped | The vial was lifted, then lost before the place finished |
+| rim | The vial ended near the holder, and it is not seated |
+| tilted | The vial is near the holder and not upright |
+| unseated | The place failed in another way |
 
-## Current status
+Default batch, place offsets in millimetres:
 
-The bench scene loads. A scripted SO-101 motion picks the capped vial from the rack and seats it in the holder. After release, the vial stays in the holder, upright.
+| Place offset | Result |
+| --- | --- |
+| none | seated |
+| +3 mm in x | unseated |
+| −3 mm in x | dropped |
+| +3 mm in y | seated |
+| −3 mm in y | unseated |
+| +6 mm in x | rim |
+| +6 mm in y | rim |
 
-```bash
-.venv/bin/python scripts/run_pick.py
-.venv/bin/python scripts/run_trials.py
-```
+That batch ends with 2 seated, 2 rim, 2 unseated, and 1 dropped.
 
-`run_trials.py` repeats the place with small offsets and labels each attempt: seated, missed, slipped, dropped, rim, tilted, or unseated.
+A failed place can come from the grasp, the carry, or the contact between the vial and the holder. The later check is whether a miss is real contact, or a mistake in the collision shapes the simulator uses. Those shapes are simpler than the drawn meshes.
 
 ## Run it
+
+Python 3.10 or newer.
 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
 .venv/bin/python -m pytest
+.venv/bin/python scripts/run_pick.py
+.venv/bin/python scripts/run_trials.py
+```
+
+`run_pick.py` prints the nominal place. `run_trials.py` prints one line per offset and the label counts.
+
+To save a picture of the scene:
+
+```bash
 .venv/bin/python scripts/render_scene.py
 ```
 
-`render_scene.py` needs an OpenGL context. If that is unavailable, the tests still check that the scene loads and the vial settles in the rack.
+That script needs an OpenGL context. If the picture cannot be saved, the tests still check that the scene loads and the vial settles in the rack.
 
 To open the viewer on macOS:
 
@@ -42,13 +68,21 @@ To open the viewer on macOS:
 .venv/bin/mjpython scripts/view.py
 ```
 
-## Model notes
+## Scene
 
-- Arm: SO-101 follower model from [TheRobotStudio/SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100), Apache 2.0, stored under `models/so101`.
+- Arm: SO-101 follower from [TheRobotStudio/SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100), Apache 2.0, stored under `models/so101`.
 - Vial: 4 mL, 15 mm outer diameter, 45 mm capped height.
-- Rack and holder holes are built from a ring of boxes, so the hole stays open in the collision geometry.
-- The jaw meshes are drawn, but the grasp contacts use two small pads. The raw jaw meshes slipped on the vial and dug into it.
-- Numbers without a reliable source are listed in [docs/RESEARCH.md](docs/RESEARCH.md).
+- Rack and holder: each hole is a ring of boxes, so the opening stays open in the collision geometry.
+- Grasp: the jaw meshes are drawn. Contact uses two small pads on the jaws. The raw jaw meshes slipped on the vial and sank into it.
+- Sizes, friction, and other numbers, each marked sourced, borrowed, or assumed: [docs/RESEARCH.md](docs/RESEARCH.md).
+
+Code for the grasp, the scripted motion, and the trial labels is in `vial_bench/`. The scene file is `models/scene.xml`.
+
+## Scope
+
+This repository is the simulation of one rigid-vial move. The same pick and place is planned later on a real SO-101.
+
+Liquid, powder, pipetting, uncapping, and a trained policy are outside the current work.
 
 ## License
 
