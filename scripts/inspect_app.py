@@ -511,8 +511,8 @@ PAGE = """<!doctype html>
   <header>
     <div>
       <h1>Vial bench inspector</h1>
-      <p class="lede">An SO-101 arm picks a capped 4 mL vial from a rack and seats it in a holder.</p>
-      <p class="about">The page plays that motion and checks whether the seat is real contact, which check failed, and which stage broke.</p>
+      <p class="lede">Play runs the pick. An SO-101 arm picks up a capped 4 mL vial from a rack, carries it, and seats it in a holder.</p>
+      <p class="about">The panels check whether the seat is real contact, which check failed, and which stage broke.</p>
     </div>
     <div class="status">
       <div>Holder <strong id="holder-mode">straight nest</strong></div>
