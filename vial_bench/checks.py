@@ -12,6 +12,122 @@ from vial_bench.pick import HOLDER_XY, RACK_XY, run_pick
 VIAL_RADIUS = 0.0075
 CAP_RADIUS = 0.0080
 MAX_PENETRATION = 0.0015
+# About 7 times the largest vial contact force measured on the current place batch.
+MAX_FORCE = 20.0
+# Post-release mechanical energy, per kilogram. Current runs stay well below this.
+MAX_ENERGY_GAIN = 0.05
+GRAVITY = 9.81
+FLAGS = ("unstable", "penetration", "force", "energy", "arm_contact", "below_bench")
+
+
+class ContactAudit:
+    """Watch every step of a pick for contacts the arm should not produce."""
+
+    def __init__(self, model: mujoco.MjModel):
+        self.model = model
+        self.vial = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "vial")
+        self.pads = {
+            mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "fixed_pad"),
+            mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "moving_pad"),
+        }
+        self.deepest = 0.0
+        self.deepest_pair = ("", "")
+        self.peak_force = 0.0
+        self.peak_force_pair = ("", "")
+        self.foreign = set()
+        self.unstable = False
+        self.last_time = -np.inf
+        self.energy_start = None
+        self.energy_max = None
+        self._force = np.empty(6)
+        self._velocity = np.empty(6)
+
+    def __call__(self, model: mujoco.MjModel, data: mujoco.MjData) -> None:
+        if data.time < self.last_time:
+            self.unstable = True
+        if any(int(warning.number) for warning in data.warning):
+            self.unstable = True
+        self.last_time = float(data.time)
+
+        step_force = 0.0
+        step_pair = ("", "")
+        pad_contact = False
+        for index in range(data.ncon):
+            contact = data.contact[index]
+            if contact.dist < self.deepest:
+                self.deepest = float(contact.dist)
+                self.deepest_pair = (
+                    _geom_name(model, contact.geom1),
+                    _geom_name(model, contact.geom2),
+                )
+            bodies = {model.geom_bodyid[contact.geom1], model.geom_bodyid[contact.geom2]}
+            geoms = {contact.geom1, contact.geom2}
+            if self.vial not in bodies:
+                continue
+            mujoco.mj_contactForce(model, data, index, self._force)
+            normal = abs(float(self._force[0]))
+            step_force += normal
+            if normal >= step_force - 1e-12:
+                step_pair = (
+                    _geom_name(model, contact.geom1),
+                    _geom_name(model, contact.geom2),
+                )
+            if geoms & self.pads:
+                pad_contact = True
+            for geom_id in geoms:
+                if geom_id in self.pads or model.geom_bodyid[geom_id] == self.vial:
+                    continue
+                name = _geom_name(model, geom_id)
+                if name == "bench" or name.startswith(("rack_", "holder_")):
+                    continue
+                if model.geom_contype[geom_id] == 0:
+                    continue
+                self.foreign.add(name)
+
+        if step_force > self.peak_force:
+            self.peak_force = step_force
+            self.peak_force_pair = step_pair
+
+        if pad_contact:
+            self.energy_start = None
+            self.energy_max = None
+            return
+
+        energy = _vial_energy(model, data, self.vial, self._velocity)
+        if self.energy_start is None:
+            self.energy_start = energy
+            self.energy_max = energy
+        else:
+            self.energy_max = max(self.energy_max, energy)
+
+    def energy_gain(self) -> float:
+        if self.energy_start is None or self.energy_max is None:
+            return 0.0
+        return float(self.energy_max - self.energy_start)
+
+    def flags(self, vial_height: float) -> list[str]:
+        failed = {
+            "unstable": self.unstable,
+            "penetration": self.deepest < -MAX_PENETRATION,
+            "force": self.peak_force > MAX_FORCE,
+            "energy": self.energy_gain() > MAX_ENERGY_GAIN,
+            "arm_contact": bool(self.foreign),
+            "below_bench": vial_height < -0.001,
+        }
+        return [name for name in FLAGS if failed[name]]
+
+    def snapshot(self, vial_height: float) -> dict:
+        flags = self.flags(vial_height)
+        return {
+            "deepest_penetration_m": self.deepest,
+            "deepest_pair": self.deepest_pair,
+            "peak_force_n": self.peak_force,
+            "peak_force_pair": self.peak_force_pair,
+            "energy_gain": self.energy_gain(),
+            "foreign_contacts": sorted(self.foreign),
+            "flags": flags,
+            "trustworthy": flags == [],
+        }
 
 
 def check_holder(model: mujoco.MjModel) -> dict:
@@ -44,46 +160,16 @@ def guard_pick(
     recover: bool = False,
     pose_noise_m: float = 0.0,
     rng=None,
+    start_nudge_m: float = 0.0,
 ) -> dict:
     """Run one pick and flag contacts the arm should not produce."""
     data = mujoco.MjData(model)
-    deepest = 0.0
-    deepest_pair = ("", "")
-    foreign = set()
-    vial = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "vial")
-    pads = {
-        mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "fixed_pad"),
-        mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "moving_pad"),
-    }
+    audit = ContactAudit(model)
     original = mujoco.mj_step
 
     def step(step_model, step_data, *args, **kwargs):
-        nonlocal deepest, deepest_pair
         original(step_model, step_data, *args, **kwargs)
-        for index in range(step_data.ncon):
-            contact = step_data.contact[index]
-            if contact.dist < deepest:
-                deepest = float(contact.dist)
-                deepest_pair = (
-                    _geom_name(step_model, contact.geom1),
-                    _geom_name(step_model, contact.geom2),
-                )
-            bodies = {
-                step_model.geom_bodyid[contact.geom1],
-                step_model.geom_bodyid[contact.geom2],
-            }
-            geoms = {contact.geom1, contact.geom2}
-            if vial not in bodies:
-                continue
-            for geom_id in geoms:
-                if geom_id in pads or step_model.geom_bodyid[geom_id] == vial:
-                    continue
-                name = _geom_name(step_model, geom_id)
-                if name == "bench" or name.startswith(("rack_", "holder_")):
-                    continue
-                if step_model.geom_contype[geom_id] == 0:
-                    continue
-                foreign.add(name)
+        audit(step_model, step_data)
 
     mujoco.mj_step = step
     try:
@@ -96,25 +182,23 @@ def guard_pick(
             recover=recover,
             pose_noise_m=pose_noise_m,
             rng=rng,
+            start_nudge_m=start_nudge_m,
         )
     finally:
         mujoco.mj_step = original
 
-    flags = []
-    if deepest < -MAX_PENETRATION:
-        flags.append("penetration")
-    if foreign:
-        flags.append("arm_contact")
-    if result.vial_pos[2] < -0.001:
-        flags.append("below_bench")
+    reading = audit.snapshot(float(result.vial_pos[2]))
     return {
         "label": result.label,
         "seated": result.seated,
-        "deepest_penetration_m": deepest,
-        "deepest_pair": deepest_pair,
-        "foreign_contacts": sorted(foreign),
-        "flags": flags,
-        "trustworthy": flags == [],
+        "deepest_penetration_m": reading["deepest_penetration_m"],
+        "deepest_pair": reading["deepest_pair"],
+        "peak_force_n": reading["peak_force_n"],
+        "peak_force_pair": reading["peak_force_pair"],
+        "energy_gain": reading["energy_gain"],
+        "foreign_contacts": reading["foreign_contacts"],
+        "flags": reading["flags"],
+        "trustworthy": reading["trustworthy"],
         "vial_pos": result.vial_pos,
         "upright": result.upright,
         "reason": result.reason,
@@ -124,6 +208,13 @@ def guard_pick(
         "lifted": result.lifted,
         "held_at_place": result.held_at_place,
     }
+
+
+def _vial_energy(model, data, vial: int, velocity: np.ndarray) -> float:
+    mujoco.mj_objectVelocity(model, data, mujoco.mjtObj.mjOBJ_BODY, vial, velocity, 0)
+    speed = float(np.linalg.norm(velocity[3:]))
+    height = float(data.xipos[vial][2])
+    return 0.5 * speed * speed + GRAVITY * height
 
 
 def _check_opening(model, prefix, center, z, expected_radius) -> dict:
@@ -196,9 +287,18 @@ def _wall_misses(model, data, walls, center, radius, z) -> int:
 def _point_in_geom(model, data, geom_id, point) -> bool:
     local = data.geom_xmat[geom_id].reshape(3, 3).T @ (point - data.geom_xpos[geom_id])
     size = model.geom_size[geom_id]
-    if model.geom_type[geom_id] == mujoco.mjtGeom.mjGEOM_BOX:
+    geom_type = model.geom_type[geom_id]
+    if geom_type == mujoco.mjtGeom.mjGEOM_BOX:
         return bool(np.all(np.abs(local) <= size + 1e-6))
-    if model.geom_type[geom_id] == mujoco.mjtGeom.mjGEOM_CYLINDER:
+    if geom_type == mujoco.mjtGeom.mjGEOM_CYLINDER:
         radial = float(np.hypot(local[0], local[1]))
         return radial <= size[0] + 1e-6 and abs(local[2]) <= size[1] + 1e-6
+    if geom_type == mujoco.mjtGeom.mjGEOM_SPHERE:
+        return float(np.linalg.norm(local)) <= size[0] + 1e-6
+    if geom_type == mujoco.mjtGeom.mjGEOM_CAPSULE:
+        radial = float(np.hypot(local[0], local[1]))
+        if abs(local[2]) <= size[1] + 1e-6:
+            return radial <= size[0] + 1e-6
+        cap_z = size[1] if local[2] > 0 else -size[1]
+        return float(np.linalg.norm(local - np.array([0.0, 0.0, cap_z]))) <= size[0] + 1e-6
     return False

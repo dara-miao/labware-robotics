@@ -36,6 +36,8 @@ def attempt_row(experiment: str, guard: dict, extra: dict | None = None) -> dict
         "flags": guard.get("flags"),
         "deepest_penetration_m": guard.get("deepest_penetration_m"),
         "deepest_pair": guard.get("deepest_pair"),
+        "peak_force_n": guard.get("peak_force_n"),
+        "energy_gain": guard.get("energy_gain"),
         "source": "simulation",
     }
     if extra:

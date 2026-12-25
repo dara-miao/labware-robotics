@@ -21,6 +21,8 @@ def main() -> None:
         guard["deepest_pair"],
     )
     print("foreign contacts:", guard["foreign_contacts"])
+    print("peak force N:", round(guard["peak_force_n"], 3), guard["peak_force_pair"])
+    print("energy gain:", round(guard["energy_gain"], 5))
     print("flags:", guard["flags"])
 
 

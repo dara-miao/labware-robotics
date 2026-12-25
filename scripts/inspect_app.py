@@ -15,7 +15,7 @@ from urllib.parse import urlparse
 import mujoco
 import numpy as np
 
-from vial_bench.checks import MAX_PENETRATION
+from vial_bench.checks import ContactAudit
 from vial_bench.inspect import Inspector
 from vial_bench.pick import run_pick
 from vial_bench.randomize import apply_randomization, restore_random, snapshot_random
@@ -53,7 +53,7 @@ class Bench:
         mujoco.mj_resetDataKeyframe(self.model, self.data, 0)
         self.data.ctrl[:] = self.data.qpos[: self.model.nu]
         mujoco.mj_forward(self.model, self.data)
-        self.inspector.last_guard = None
+        self.inspector.reset_audit(self.model)
         self.inspector.note_contacts(self.model, self.data)
         self.paused = False
 
@@ -90,7 +90,7 @@ class Bench:
         mujoco.mj_resetDataKeyframe(self.model, self.data, 0)
         self.data.ctrl[:] = self.data.qpos[: self.model.nu]
         mujoco.mj_forward(self.model, self.data)
-        self.inspector.last_guard = None
+        self.inspector.reset_audit(self.model)
         self.inspector.note_contacts(self.model, self.data)
 
     def set_noise(self, noise_m: float) -> None:
@@ -106,14 +106,13 @@ class Bench:
 
     def run_pick(self, realtime: bool = False) -> None:
         delay = self.delay if self.randomized else 0.0
-        deepest = 0.0
-        deepest_pair = ("", "")
+        audit = ContactAudit(self.model)
         wall_start = time.perf_counter()
         sim_start = None
         paused_total = 0.0
 
         def on_step(model, data):
-            nonlocal deepest, deepest_pair, sim_start, paused_total
+            nonlocal sim_start, paused_total
             pause_started = None
             while True:
                 with self.lock:
@@ -128,14 +127,7 @@ class Bench:
             if sim_start is None:
                 sim_start = float(data.time)
             with self.lock:
-                for index in range(data.ncon):
-                    contact = data.contact[index]
-                    if contact.dist < deepest:
-                        deepest = float(contact.dist)
-                        deepest_pair = (
-                            mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_GEOM, contact.geom1) or "",
-                            mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_GEOM, contact.geom2) or "",
-                        )
+                audit(model, data)
                 self.inspector.note_contacts(model, data)
             if realtime:
                 delay_s = wall_start + paused_total + (float(data.time) - sim_start) - time.perf_counter()
@@ -160,11 +152,7 @@ class Bench:
             )
         finally:
             mujoco.mj_step = original_step
-        flags = []
-        if deepest < -MAX_PENETRATION:
-            flags.append("penetration")
-        if result.vial_pos[2] < -0.001:
-            flags.append("below_bench")
+        reading = audit.snapshot(float(result.vial_pos[2]))
         with self.lock:
             self.inspector.finish(
                 {
@@ -173,10 +161,12 @@ class Bench:
                     "seated": result.seated,
                     "reason": result.reason,
                     "success": result.success,
-                    "trustworthy": flags == [],
-                    "flags": flags,
-                    "deepest_penetration_m": deepest,
-                    "deepest_pair": deepest_pair,
+                    "trustworthy": reading["trustworthy"],
+                    "flags": reading["flags"],
+                    "deepest_penetration_m": reading["deepest_penetration_m"],
+                    "deepest_pair": reading["deepest_pair"],
+                    "peak_force_n": reading["peak_force_n"],
+                    "energy_gain": reading["energy_gain"],
                 }
             )
 
@@ -547,9 +537,10 @@ PAGE = """<!doctype html>
         <dl>
           <div class="row"><dt>Deepest contact</dt><dd id="contact-depth">waiting</dd></div>
           <div class="row"><dt>Deepest pair in the run</dt><dd id="contact-pair">waiting</dd></div>
+          <div class="row"><dt>Peak vial force</dt><dd id="contact-force">waiting</dd></div>
           <div class="row"><dt>Flags</dt><dd id="contact-flags">waiting</dd></div>
         </dl>
-        <p class="note">Trustworthy means the deepest touch stays within 1.5 mm and the vial stays above the bench.</p>
+        <p class="note">Trustworthy means the deepest touch stays within 1.5 mm, the vial force stays within 20 N, the vial does not gain energy after release, and the vial stays above the bench.</p>
       </section>
       <section class="panel" id="success">
         <div class="panel-head"><h2>Success check</h2><span class="pill wait" id="success-pill">waiting</span></div>
@@ -645,6 +636,7 @@ PAGE = """<!doctype html>
       const depth = depthMm(state.contact.deepest_penetration_m);
       document.getElementById('contact-depth').textContent = depth.toFixed(2) + ' mm';
       document.getElementById('contact-pair').textContent = pairName(state.contact.deepest_pair);
+      document.getElementById('contact-force').textContent = Number(state.contact.peak_force_n || 0).toFixed(2) + ' N';
       document.getElementById('contact-flags').textContent = state.contact.flags.length ? state.contact.flags.join(', ') : 'none';
       const meter = document.getElementById('contact-meter');
       meter.classList.toggle('bad', !state.contact.trustworthy);
