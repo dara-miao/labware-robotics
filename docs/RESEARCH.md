@@ -15,11 +15,11 @@ Every size used in the scene is marked sourced, borrowed, or assumed.
 
 | Item | Value | Status | Source |
 | --- | --- | --- | --- |
-| Capacity | 4 mL | sourced | Chemglass / Wheaton 4 mL vial listings, 15 mm OD x 45 mm height |
-| Body outer diameter | 15 mm | sourced | same |
-| Capped height | 45 mm | sourced | Chemglass lists the 15 x 45 mm vial with cap |
-| Cap outer diameter | 16 mm | borrowed | 13-425 cap listings give about 15.2 to 16.3 mm |
-| Cap height | 10 mm | borrowed | same listings, about 10 mm |
+| Capacity | 4 mL | sourced | [Chemglass CG-4900-01](https://chemglass.com/sample-vials-clear-ptfe-lined-caps-lab-pac?sku=CG-4900-01), [Wheaton W009294](https://www.dwk.com/na/wheaton-standard-screw-thread-sample-vial): 4 mL, 15 mm OD x 45 mm height, 13-425 |
+| Body outer diameter | 15 mm | sourced | same listings |
+| Capped height | 45 mm | sourced | Chemglass lists the 15 x 45 mm vial with the cap on |
+| Cap outer diameter | 16 mm | borrowed | [Wheaton 13-425 dropping-bottle cap](https://www.dwk.com/na/wheaton-dropping-bottle-caps-13-425-black-w012876ra) lists diameter 16 mm. The cap on the Chemglass vial was not measured. |
+| Cap height | 10 mm | assumed | The scene uses 10 mm so the capped vial stays 45 mm. That Wheaton dropping-bottle cap lists height 20 mm, which is a different closure. The seated cap height has not been measured. |
 | Body height below the cap | 35 mm | assumed | split so body + cap = 45 mm |
 | Mass | 12 g | assumed | empty glass vial, not weighed |
 
@@ -50,3 +50,28 @@ The rack well and the holder cup are drawn with the same geoms that collide. A s
 | Jaw mesh collision | off | assumed modelling choice |
 
 The official SO-101 jaw meshes are kept for the picture. Their contact slipped during the lift and penetrated the vial, so the grasp uses the pads.
+
+## Inspector numbers
+
+The browser inspector reads the live MuJoCo state. A depth, a pose, or a yes/no seat check is a simulation reading. A cutoff used to turn that reading into trustworthy, upright, or in the hole is a project rule. Idle failure-label and sim-to-real fields marked sample are placeholders.
+
+| Number on the inspector | What it is | Status | Source |
+| --- | --- | --- | --- |
+| Deepest contact | The most negative MuJoCo `contact.dist` seen so far, shown in millimetres | simulated | [MuJoCo computation](https://mujoco.readthedocs.io/en/stable/computation/#contact): contact distance is positive when separated, zero when touching, and negative when penetrating. [mjContact.dist](https://mujoco.readthedocs.io/en/stable/APIreference/APItypes.html#mjcontact) |
+| Deepest pair | The two geom names on that contact | simulated | same MuJoCo contact record |
+| Trustworthy, 1.5 mm | Deepest penetration stays within 1.5 mm, and the vial stays above the bench | assumed | Chosen for this project. MuJoCo does not define a 1.5 mm trust limit. The nominal pick measured 0.87 mm between the rack floor and the vial body. |
+| Below the bench | Vial height below -1 mm | assumed | Project rule |
+| In the hole | Horizontal error under 4 mm, and vial height between 1 mm and 10 mm | assumed | Project rule. The holder hole radius, 8.25 mm, is also assumed. |
+| Upright | The vial axis score is above 0.95 | assumed | Project rule. 0.95 is about 18 degrees from vertical. |
+| Released | Neither grasp pad is touching the vial | simulated | Pad contact in the current MuJoCo state |
+| Label and stage | seated, missed, slipped, dropped, rim, tilted, or unseated, and the stage that broke | simulated | Computed from the grasp, lift, carry, and the seat check after release |
+| Sensor agrees | The privileged seat check and a sensor seat check give the same seated result | simulated | The sensor view adds up to 3 mm of pose noise. That 3 mm is assumed. |
+| Idle label, stage, and reason | seated, done, sample seat | sample | Shown only until a run finishes |
+| Idle sim-to-real fields | sample comparison, and 8 sample real attempts | sample | The real log is empty. `real_attempts` is 0 until `data/real_trials.jsonl` exists. |
+| Pose error, 0 mm to 5 mm | Random shift of the grasp and place targets | assumed | Control range chosen for the inspector |
+
+On reset, the inspector places the vial in the rack and reads contacts before the vial settles. That idle depth can show 0.00 mm. After the vial settles in the rack, the rack-floor contact is about 0.05 mm.
+
+The experiment guardrail also flags a vial touch with an arm geom other than the two pads. The browser inspector currently flags penetration deeper than 1.5 mm and a vial below the bench. A finished nominal run still reports no foreign contacts.
+
+The rack and holder openings were measured in the model: holder 8.25 mm to 8.42 mm, rack 8.51 mm to 8.81 mm. Those openings come from the assumed hole sizes, not from a physical rack or holder.

@@ -7,6 +7,7 @@ Measure these on the real bench before comparing a real attempt with the simulat
 | Vial mass | 12 g |  | assumed |
 | Vial body diameter | 15 mm |  | sourced from a listing |
 | Vial cap diameter | 16 mm |  | borrowed |
+| Cap height | 10 mm |  | assumed |
 | Capped height | 45 mm |  | sourced from a listing |
 | Rack well diameter | 17 mm |  | assumed |
 | Holder hole diameter | 16.5 mm |  | assumed |

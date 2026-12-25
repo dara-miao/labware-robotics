@@ -69,7 +69,7 @@ Liquid, powder, pipetting, uncapping, and a trained policy are outside the curre
 
 GitHub can show the demo video on this page. The live inspector runs on the computer that starts it. `http://127.0.0.1:8765` opens only in a browser on that same computer.
 
-The viewer shows four panels. Contact says whether the deepest touch stays within 1.5 mm. The success check shows the hole, the upright pose, and the release. The label says which stage broke: grasp, lift, carry, place, release, or done. The sim-to-real panel uses that same seat check and waits for real runs.
+The viewer shows four panels. Contact says whether the deepest touch stays within 1.5 mm. The success check shows the hole, the upright pose, and the release. The label says which stage broke: grasp, lift, carry, place, release, or done. The sim-to-real panel uses that same seat check and waits for real runs. Which of those numbers are sourced, borrowed, assumed, simulated, or sample values is listed in [docs/RESEARCH.md](docs/RESEARCH.md).
 
 Clone the repository and enter that folder. These commands fail if they are run from the home folder.
 
@@ -89,25 +89,37 @@ On macOS, the MuJoCo window is:
 .venv/bin/mjpython scripts/view.py
 ```
 
-Keys: `1` contact, `2` success check, `3` failure label, `4` sim to real, `P` start pick-and-place, `F` lead-in holder, `N` 2 mm pose noise, `D` randomize and start pick-and-place, `R` reset. The browser inspector plays the pick-and-place, and it has light mode and dark mode.
+Keys: `1` contact, `2` success check, `3` failure label, `4` sim to real, `P` start pick-and-place, `F` funnel nest, `N` pose error, `D` randomize, `R` reset. The browser inspector plays the pick-and-place from the run button. Randomize changes the scene, and the run button starts the motion after that. Pose error can be set from 0 mm to 5 mm. The funnel nest is the holder with the wider mouth. The sun and moon control in the top right switches light mode and dark mode.
 
 ## Experiments
 
-The measured runs are in [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md). The short version:
+Each run uses the same scripted pick. One setting changes, and the seat check and the contact reading stay the same. A seat is kept as a clean result only when the deepest contact stays within 1.5 mm. The full tables, the limits, and the papers used to check the method are in [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md).
 
-- The centered seat stays seated at a smaller timestep and with more solver iterations. A stiffer contact, a softer contact, an elliptic friction cone, and extra no-slip iterations change that seat.
-- The seven place-offset labels stay the same at timesteps 0.002, 0.001, and 0.0005. A 1 mm place offset in x still depends on the timestep.
-- A 1 mm error in the grasp and place targets slips the vial on the lift. With the place target alone, a 1 mm draw still seated.
-- An open lead-in above the holder turns four of the seven place offsets into seats. Those four seats all press more than 1.5 mm into the holder or the pad. The lower hole stays open.
-- One recovery motion seats a vial left on the rim. Those recovered seats also press more than 1.5 mm into the holder floor. The retry does not seat a vial that has already tipped.
-- Eight randomized episodes, covering mass, friction, damping, actuator delay, and pose, seat one vial.
-- The lift recording matches vial friction from 0.3 to 0.75. A drop into the holder identifies the contact time constant as 0.02 s.
-- The privileged view includes contact force. The sensor view uses joint positions and a noisy pose. Both use the same seat check.
+| Experiment | What changed | Finding |
+| --- | --- | --- |
+| Nominal pick | Nothing | The centered pick seats. The deepest contact is 0.87 mm, between the rack floor and the vial body. |
+| Place-offset batch | Place target shifted by 3 mm or 6 mm | 1 seated, 3 tilted, and 3 rim. A 3 mm place error does not seat. The tilted results sink 5 mm to 6 mm into the bench. |
+| Collision check | The rack and holder openings | Holder 8.25 mm to 8.42 mm. Rack 8.51 mm to 8.81 mm. Both holes are open and the walls are closed. |
+| Assumed-number sweep | Grasp offset, place offset, friction, gripper close, vial diameter, holder hole | The grasp is narrow. A 0.5 mm grasp offset slips. Closing past 0.12 rad drops or slips the vial. A 7.60 mm holder hole tips the vial. A 14.0 mm vial slips. A 15.5 mm vial drops in the carry. |
+| Contact and solver | Timestep, solver iterations, contact stiffness, friction cone, no-slip iterations | The centered seat survives a smaller timestep and more iterations. Stiff contact, soft contact, an elliptic cone, and no-slip iterations change the result. |
+| Label stability | The seven place offsets, repeated at other timesteps | The seven labels stay the same. A 1 mm place offset in x tilts at the default timestep and seats at 0.5 ms. |
+| Pose noise | Grasp and place targets shifted by up to 5 mm, three seeds | 1 mm, 2 mm, and 3 mm slip on the lift. At 5 mm, two seeds slip and one misses. Place noise alone at 1 mm still seated. |
+| Lead-in holder | An open 10.5 mm mouth above the 8.25 mm hole | The batch becomes 4 seated and 3 tilted. Those four seats all press more than 1.5 mm. |
+| Recovery | One regrasp after a failed place | A rim vial can be seated on the retry. A tipped vial drops. The recovered seats press more than 1.5 mm. |
+| Domain randomization | Mass, friction, damping, delay, pose, camera, and light, eight episodes | One episode seats. Four drop. Three tip. A 2 mm rack shift alone still seats. |
+| System identification | Replay a lift and a drop while changing friction or contact time | Lift height matches vial friction from 0.3 to 0.75, so that recording does not pick one friction. The drop matches a 0.02 s contact. Both recordings come from this simulator. |
+| Privileged and sensor views | Exact pose and contact force, versus joints and a noisy pose | Both views use the same seat check. On the nominal seat they agree. |
+| Sim to real | Real SO-101 attempts | Waiting for real runs. |
+
+The method follows a few published checks. Contact results can change with the solver and the timestep, so those settings were varied on purpose ([Le Lidec et al., 2024](https://arxiv.org/abs/2304.06372)). A simulated contact can still disagree with a real arm, so the comparison stays open until the SO-101 runs exist ([Collins, Howard, and Leitner, 2019](https://arxiv.org/abs/1811.01484)). Randomizing mass, friction, delay, and pose is a robustness check here, after the one-at-a-time sweep had already shown which numbers move the seat ([Muratore et al., 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9038844/)).
+
+The limits are small sample counts, assumed pass/fail cutoffs, and no real attempt yet. Most settings were run once. Pose noise used three seeds. Randomization used eight episodes.
 
 To repeat the runs:
 
 ```bash
 .venv/bin/python scripts/run_experiments.py
+.venv/bin/python scripts/run_sweep.py
 ```
 
 The real measurement list is in [docs/MEASUREMENT_SHEET.md](docs/MEASUREMENT_SHEET.md).

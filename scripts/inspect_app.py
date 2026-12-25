@@ -31,65 +31,100 @@ class Bench:
     def __init__(self):
         self.lead_in = False
         self.noise = 0.0
+        self.randomized = False
+        self.delay = 0.0
         self.inspector = Inspector()
         self.rng = np.random.default_rng(3)
         self.lock = threading.Lock()
         self.playing = False
-        self.local = threading.local()
+        self.paused = False
+        self.frame_lock = threading.Lock()
+        self.frame_bytes = b""
         self.reload()
+        threading.Thread(target=self._publish_frames, daemon=True).start()
 
     def reload(self) -> None:
-        renderer = getattr(self.local, "renderer", None)
-        if renderer is not None:
-            renderer.close()
-            self.local.renderer = None
         self.model = load_model(lead_in=self.lead_in)
         self.data = mujoco.MjData(self.model)
         self.saved = snapshot_random(self.model)
         self.reset()
 
+    def rewind(self) -> None:
+        mujoco.mj_resetDataKeyframe(self.model, self.data, 0)
+        self.data.ctrl[:] = self.data.qpos[: self.model.nu]
+        mujoco.mj_forward(self.model, self.data)
+        self.inspector.last_guard = None
+        self.inspector.note_contacts(self.model, self.data)
+        self.paused = False
+
     def reset(self) -> None:
         restore_random(self.model, self.saved)
+        self.rewind()
+        self.randomized = False
+        self.delay = 0.0
+
+    def start_pick_and_place(self) -> bool:
+        with self.lock:
+            if self.playing:
+                return False
+            self.rewind()
+            self.playing = True
+            self.paused = False
+        thread = threading.Thread(
+            target=self._run_pick_and_place,
+            daemon=True,
+        )
+        thread.start()
+        return True
+
+    def set_paused(self, paused: bool) -> None:
+        with self.lock:
+            if self.playing:
+                self.paused = paused
+
+    def randomize_scene(self) -> None:
+        restore_random(self.model, self.saved)
+        draw = apply_randomization(self.model, self.rng)
+        self.delay = float(draw["actuator_delay_s"])
+        self.randomized = True
         mujoco.mj_resetDataKeyframe(self.model, self.data, 0)
         self.data.ctrl[:] = self.data.qpos[: self.model.nu]
         mujoco.mj_forward(self.model, self.data)
         self.inspector.last_guard = None
         self.inspector.note_contacts(self.model, self.data)
 
-    def start_pick_and_place(self, randomize: bool = False) -> bool:
-        with self.lock:
-            if self.playing:
-                return False
-            self.playing = True
-            self.inspector.last_guard = None
-        thread = threading.Thread(
-            target=self._run_pick_and_place,
-            args=(randomize,),
-            daemon=True,
-        )
-        thread.start()
-        return True
+    def set_noise(self, noise_m: float) -> None:
+        self.noise = min(0.005, max(0.0, round(noise_m, 3)))
 
-    def _run_pick_and_place(self, randomize: bool) -> None:
+    def _run_pick_and_place(self) -> None:
         try:
-            self.run_pick(randomize=randomize, realtime=True)
+            self.run_pick(realtime=True)
         finally:
             with self.lock:
                 self.playing = False
+                self.paused = False
 
-    def run_pick(self, randomize: bool = False, realtime: bool = False) -> None:
-        delay = 0.0
-        if randomize:
-            restore_random(self.model, self.saved)
-            draw = apply_randomization(self.model, self.rng)
-            delay = draw["actuator_delay_s"]
+    def run_pick(self, realtime: bool = False) -> None:
+        delay = self.delay if self.randomized else 0.0
         deepest = 0.0
         deepest_pair = ("", "")
         wall_start = time.perf_counter()
         sim_start = None
+        paused_total = 0.0
 
         def on_step(model, data):
-            nonlocal deepest, deepest_pair, sim_start
+            nonlocal deepest, deepest_pair, sim_start, paused_total
+            pause_started = None
+            while True:
+                with self.lock:
+                    paused = self.paused
+                if not paused:
+                    break
+                if pause_started is None:
+                    pause_started = time.perf_counter()
+                time.sleep(0.04)
+            if pause_started is not None:
+                paused_total += time.perf_counter() - pause_started
             if sim_start is None:
                 sim_start = float(data.time)
             with self.lock:
@@ -103,7 +138,7 @@ class Bench:
                         )
                 self.inspector.note_contacts(model, data)
             if realtime:
-                delay_s = wall_start + (float(data.time) - sim_start) - time.perf_counter()
+                delay_s = wall_start + paused_total + (float(data.time) - sim_start) - time.perf_counter()
                 if delay_s > 0:
                     time.sleep(delay_s)
 
@@ -146,18 +181,47 @@ class Bench:
             )
 
     def frame_png(self) -> bytes:
-        renderer = getattr(self.local, "renderer", None)
-        model_id = id(self.model)
-        if renderer is None or getattr(self.local, "model_id", None) != model_id:
-            if renderer is not None:
-                renderer.close()
-            renderer = make_renderer(self.model, height=480, width=640)
-            self.local.renderer = renderer
-            self.local.model_id = model_id
-        with self.lock:
-            renderer.update_scene(self.data, camera="bench")
-            image = renderer.render().copy()
+        with self.frame_lock:
+            cached = self.frame_bytes
+        if cached:
+            return cached
+        return self._render_png()
+
+    def _render_png(self) -> bytes:
+        renderer = make_renderer(self.model, height=480, width=640)
+        try:
+            with self.lock:
+                renderer.update_scene(self.data, camera="bench")
+                image = renderer.render().copy()
+        finally:
+            renderer.close()
         return _png_bytes(image)
+
+    def _publish_frames(self) -> None:
+        renderer = None
+        model_id = None
+        scratch = None
+        while True:
+            with self.lock:
+                model = self.model
+                playing = self.playing and not self.paused
+                if scratch is None or id(model) != model_id:
+                    scratch = mujoco.MjData(model)
+                    model_id = id(model)
+                    renew = True
+                else:
+                    renew = False
+                mujoco.mj_copyData(scratch, model, self.data)
+            if renderer is None or renew:
+                if renderer is not None:
+                    renderer.close()
+                renderer = make_renderer(model, height=480, width=640)
+            renderer.update_scene(scratch, camera="bench")
+            png = _png_bytes(renderer.render())
+            with self.frame_lock:
+                self.frame_bytes = png
+            if not playing:
+                time.sleep(0.12)
 
     def state(self) -> dict:
         with self.lock:
@@ -165,7 +229,9 @@ class Bench:
             panel["controls"] = {
                 "lead_in": self.lead_in,
                 "pose_noise_m": self.noise,
+                "randomized": self.randomized,
                 "playing": self.playing,
+                "paused": self.paused,
             }
             return panel
 
@@ -185,225 +251,274 @@ PAGE = """<!doctype html>
   <title>Vial bench inspector</title>
   <style>
     :root, html[data-theme="light"] {
-      --ink: #1b2a27;
-      --muted: #5d6f6a;
-      --line: #d5e0db;
-      --paper: #f3f6f4;
-      --card: #ffffff;
-      --teal: #1d5c52;
-      --teal-soft: #e5f1ed;
-      --pass: #1d5c52;
-      --fail: #9a3d32;
-      --warn: #8a5a12;
-      --warn-soft: #f6eedd;
-      --fail-soft: #f7e8e5;
-      --shadow: 0 10px 30px rgba(27, 42, 39, 0.08);
-      --glow: #e7f0ec;
-      --frame: #dfe7e3;
-      --button: #ffffff;
-      --meter: #e6eeea;
-      --row: #eef3f1;
-      --check: #f6faf8;
-      --hover: #b7c9c2;
+      --ink: #1d1f26;
+      --muted: #5c5e66;
+      --far: #9a9892;
+      --line: #d4d0c8;
+      --paper: #edeae6;
+      --card: #edeae6;
+      --brand: #ff5a1f;
+      --brand-ink: #1d1f26;
+      --alert: #b3261e;
+      --frame: #e4e0da;
+      --button: transparent;
+      --meter: #d4d0c8;
+      --wash: #1d1f260a;
     }
     html[data-theme="dark"] {
-      --ink: #e7eeea;
-      --muted: #9aada6;
-      --line: #31443e;
-      --paper: #121a18;
-      --card: #1a2421;
-      --teal: #7dcdc0;
-      --teal-soft: #1e3330;
-      --pass: #8fd9cc;
-      --fail: #f0a39a;
-      --warn: #e2c48a;
-      --warn-soft: #3a3120;
-      --fail-soft: #3a2422;
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
-      --glow: #1a2824;
-      --frame: #0f1614;
-      --button: #1a2421;
-      --meter: #24332f;
-      --row: #24332f;
-      --check: #1e2b27;
-      --hover: #4d675f;
+      --ink: #f5f3f0;
+      --muted: #b7b4ae;
+      --far: #7d7a74;
+      --line: #3b3d45;
+      --paper: #1d1f26;
+      --card: #1d1f26;
+      --brand: #ff5a1f;
+      --brand-ink: #1d1f26;
+      --alert: #ff8a7a;
+      --frame: #2a2c33;
+      --button: transparent;
+      --meter: #3b3d45;
+      --wash: #f5f3f00d;
     }
     * { box-sizing: border-box; }
+    html, body { max-width: 100%; }
     body {
       margin: 0;
       color: var(--ink);
-      background:
-        radial-gradient(1200px 500px at 10% -10%, var(--glow) 0%, transparent 55%),
-        var(--paper);
-      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      background: var(--paper);
+      font-family: "Avenir Next", Avenir, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      letter-spacing: -0.01em;
+      -webkit-font-smoothing: antialiased;
     }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 32px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .wordmark {
+      margin: 0;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    #theme-toggle {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #theme-toggle svg { width: 16px; height: 16px; display: block; }
     header {
       display: flex;
       justify-content: space-between;
       gap: 24px;
       align-items: flex-end;
-      padding: 20px 32px 14px;
+      padding: 28px 32px 24px;
     }
-    .eyebrow {
-      margin: 0 0 6px;
-      color: var(--teal);
-      font-size: 12px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
+    h1 {
+      margin: 0;
+      font-size: 36px;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
     }
-    h1 { margin: 0; font-size: 28px; font-weight: 650; letter-spacing: -0.03em; }
-    .lede { margin: 8px 0 0; max-width: 46rem; color: var(--muted); line-height: 1.45; }
+    .lede { margin: 10px 0 0; max-width: 40rem; color: var(--muted); }
+    .about { margin: 8px 0 0; max-width: 40rem; color: var(--muted); }
     .status {
       display: flex;
-      gap: 8px;
+      gap: 18px;
       flex-wrap: wrap;
       justify-content: flex-end;
-    }
-    .chip {
-      border: 1px solid var(--line);
-      background: var(--card);
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 13px;
       color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
     }
-    .chip strong { color: var(--ink); font-weight: 650; }
+    .status strong { color: var(--ink); font-weight: 500; }
     main {
       display: grid;
-      grid-template-columns: minmax(320px, 680px) minmax(320px, 1fr);
-      gap: 20px;
+      grid-template-columns: minmax(0, 680px) minmax(0, 1fr);
+      gap: 32px;
       align-items: start;
-      padding: 0 32px 32px;
+      padding: 0 32px 48px;
     }
+    .scene, .side, .panel { min-width: 0; }
     .scene, .panel {
       background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      box-shadow: var(--shadow);
+      border-top: 1px solid var(--line);
     }
-    .scene { padding: 16px; }
+    .scene { padding: 16px 0 0; }
     .frame-wrap {
       position: relative;
       overflow: hidden;
-      border-radius: 14px;
       background: var(--frame);
+      border: 1px solid var(--brand);
     }
+    .frame-wrap::before,
+    .frame-wrap::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border: 2px solid var(--brand);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .frame-wrap::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+    .frame-wrap::after { right: -1px; bottom: -1px; border-left: 0; border-top: 0; }
     img { display: block; width: 100%; height: auto; }
     .busy {
       display: none;
       position: absolute;
       left: 12px;
       bottom: 12px;
-      padding: 7px 12px;
-      border-radius: 999px;
-      background: rgba(18, 26, 24, 0.78);
-      color: #fff;
-      font-size: 13px;
-      letter-spacing: 0.02em;
+      padding: 6px 10px;
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
     }
     .busy.on { display: block; }
-    .toolbar, .toggles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; max-width: 100%; }
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--ink);
+      border-radius: 3px;
+      padding: 4px 8px;
+    }
+    .stepper button { min-width: 32px; padding: 4px 8px; }
+    .stepper strong { min-width: 3.2rem; text-align: center; font-weight: 500; }
+    #run-toggle {
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #run-toggle svg { width: 16px; height: 16px; display: block; }
     button {
-      border: 1px solid var(--line);
+      border: 1px solid var(--ink);
       background: var(--button);
       color: var(--ink);
-      border-radius: 999px;
-      padding: 9px 14px;
+      border-radius: 3px;
+      padding: 8px 14px;
       font: inherit;
-      font-size: 14px;
+      letter-spacing: inherit;
       cursor: pointer;
     }
-    button:hover { border-color: var(--hover); }
-    button:disabled { opacity: 0.55; cursor: wait; }
-    button.on, button.primary {
-      background: var(--teal);
-      border-color: var(--teal);
-      color: #fff;
+    button:hover { background: var(--wash); }
+    button:disabled { color: var(--muted); border-color: var(--far); cursor: wait; }
+    button.on {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--paper);
     }
-    html[data-theme="dark"] button.on,
-    html[data-theme="dark"] button.primary {
-      color: #10211d;
+    button.primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: var(--brand-ink);
     }
     .side {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 22px 28px;
       align-content: start;
       align-items: start;
     }
-    .panel { padding: 14px 16px 12px; }
+    .panel { padding: 14px 0 0; }
     .panel-head {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: baseline;
       gap: 12px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
-    h2 { margin: 0; font-size: 16px; font-weight: 650; }
+    h2 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
     .pill {
-      border-radius: 999px;
-      padding: 4px 10px;
+      color: var(--muted);
       font-size: 12px;
-      font-weight: 650;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
     }
-    .pill.pass { background: var(--teal-soft); color: var(--pass); }
-    .pill.fail { background: var(--fail-soft); color: var(--fail); }
-    .pill.wait { background: var(--warn-soft); color: var(--warn); }
+    .pill.pass { color: var(--ink); }
+    .pill.fail { color: var(--alert); }
+    .pill.wait { color: var(--muted); }
     .meter {
-      height: 8px;
-      border-radius: 999px;
+      height: 3px;
       background: var(--meter);
       overflow: hidden;
-      margin: 8px 0 12px;
+      margin: 0 0 12px;
     }
-    .meter span { display: block; height: 100%; background: var(--teal); }
-    .meter.bad span { background: var(--fail); }
+    .meter span { display: block; height: 100%; background: var(--brand); }
+    .meter.bad span { background: var(--alert); }
     dl { margin: 0; display: grid; gap: 8px; }
     .row {
       display: flex;
       justify-content: space-between;
       gap: 12px;
       padding-bottom: 8px;
-      border-bottom: 1px solid var(--row);
+      border-bottom: 1px solid var(--line);
       font-size: 14px;
     }
     .row:last-child { border-bottom: 0; padding-bottom: 0; }
     dt { color: var(--muted); }
-    dd { margin: 0; font-weight: 600; text-align: right; }
-    .checks { display: grid; gap: 8px; }
+    dd { margin: 0; text-align: right; }
+    .checks { display: grid; gap: 0; }
     .check {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: var(--check);
+      padding: 8px 0;
+      border-bottom: 1px solid var(--line);
       font-size: 14px;
     }
-    .check b { font-weight: 650; }
-    .note { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
+    .check:last-child { border-bottom: 0; }
+    .check b { font-weight: 500; }
+    .note { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
     @media (max-width: 980px) {
-      header, main { padding-left: 16px; padding-right: 16px; }
+      .topbar, header, main { padding-left: 16px; padding-right: 16px; }
       header { flex-direction: column; align-items: flex-start; }
+      h1 { font-size: 32px; }
       .status { justify-content: flex-start; }
-      main { grid-template-columns: 1fr; }
-      .side { grid-template-columns: 1fr; }
+      main { grid-template-columns: minmax(0, 1fr); }
+      .side { grid-template-columns: minmax(0, 1fr); }
+      button { max-width: 100%; }
     }
   </style>
 </head>
 <body>
+  <div class="topbar">
+    <p class="wordmark">Labware bench</p>
+    <button type="button" id="theme-toggle" aria-label="Switch to dark mode"></button>
+  </div>
   <header>
     <div>
-      <p class="eyebrow">Labware bench</p>
       <h1>Vial bench inspector</h1>
-      <p class="lede">Watch the pick-and-place, then read whether the seat is real contact, which check failed, and which stage broke.</p>
+      <p class="lede">Play runs the pick. An SO-101 arm picks up a capped 4 mL vial from a rack, carries it, and seats it in a holder.</p>
+      <p class="about">The panels check whether the seat is real contact, which check failed, and which stage broke.</p>
     </div>
     <div class="status">
-      <div class="chip">Holder <strong id="holder-mode">open cup</strong></div>
-      <div class="chip">Pose noise <strong id="noise-mode">off</strong></div>
-      <div class="chip">Last result <strong id="last-result">not run</strong></div>
-      <button type="button" id="theme-toggle">Dark mode</button>
+      <div>Holder <strong id="holder-mode">straight nest</strong></div>
+      <div>Pose error <strong id="noise-mode">0 mm</strong></div>
+      <div>Scene <strong id="scene-mode">nominal</strong></div>
+      <div>Last result <strong id="last-result">not run</strong></div>
     </div>
   </header>
   <main>
@@ -412,17 +527,16 @@ PAGE = """<!doctype html>
         <img id="frame" src="/frame.png" alt="Bench scene"/>
         <div class="busy" id="busy">Pick-and-place in progress</div>
       </div>
-      <div class="toggles">
-        <button data-toggle="contact">Contact</button>
-        <button data-toggle="success">Success check</button>
-        <button data-toggle="label">Failure label</button>
-        <button data-toggle="sim2real">Sim to real</button>
-      </div>
       <div class="toolbar">
-        <button class="primary" data-action="pick">Start pick-and-place</button>
-        <button data-action="fixture">Lead-in holder</button>
-        <button data-action="noise">2 mm pose noise</button>
-        <button data-action="randomize">Randomize and start pick-and-place</button>
+        <button class="primary" type="button" id="run-toggle" aria-label="Start pick-and-place"></button>
+        <button data-action="fixture">Funnel nest</button>
+        <div class="stepper" aria-label="Pose error">
+          <span>Pose error</span>
+          <button type="button" data-action="noise-down" aria-label="Decrease pose error">−</button>
+          <strong id="noise-value">0 mm</strong>
+          <button type="button" data-action="noise-up" aria-label="Increase pose error">+</button>
+        </div>
+        <button data-action="randomize">Randomize</button>
         <button data-action="reset">Reset</button>
       </div>
     </section>
@@ -432,7 +546,7 @@ PAGE = """<!doctype html>
         <div class="meter" id="contact-meter"><span></span></div>
         <dl>
           <div class="row"><dt>Deepest contact</dt><dd id="contact-depth">waiting</dd></div>
-          <div class="row"><dt>Deepest pair</dt><dd id="contact-pair">waiting</dd></div>
+          <div class="row"><dt>Deepest pair in the run</dt><dd id="contact-pair">waiting</dd></div>
           <div class="row"><dt>Flags</dt><dd id="contact-flags">waiting</dd></div>
         </dl>
         <p class="note">Trustworthy means the deepest touch stays within 1.5 mm and the vial stays above the bench.</p>
@@ -463,7 +577,7 @@ PAGE = """<!doctype html>
           <div class="row"><dt>Sensor agrees</dt><dd id="sim-sensor">—</dd></div>
           <div class="row"><dt>Real attempts</dt><dd id="sim-real">—</dd></div>
         </dl>
-        <p class="note" id="sim-note">The real SO-101 comparison uses this same seat check.</p>
+        <p class="note" id="sim-note">Sample values stand in until real SO-101 runs are recorded.</p>
       </section>
     </div>
   </main>
@@ -494,23 +608,39 @@ PAGE = """<!doctype html>
       });
     }
 
+    const sunIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.1" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.1 3.1l1.1 1.1M11.8 11.8l1.1 1.1M12.9 3.1l-1.1 1.1M4.2 11.8l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>';
+    const moonIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.6 2.2A5.8 5.8 0 1 0 13.8 11 4.6 4.6 0 0 1 10.6 2.2Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+    const playIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.2 2.6v10.8L13.2 8 4.2 2.6Z" fill="currentColor"/></svg>';
+    const pauseIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h2.6v10H4V3Zm5.4 0H12v10H9.4V3Z" fill="currentColor"/></svg>';
+
+    function paintRunButton(state) {
+      const button = document.getElementById('run-toggle');
+      const playing = Boolean(state && state.controls.playing);
+      const paused = Boolean(state && state.controls.paused);
+      button.innerHTML = playing && !paused ? pauseIcon : playIcon;
+      button.setAttribute('aria-label', playing && !paused ? 'Pause pick-and-place' : 'Start pick-and-place');
+    }
+
     function applyTheme(theme) {
       document.documentElement.dataset.theme = theme;
       localStorage.setItem('vial-bench-theme', theme);
-      document.getElementById('theme-toggle').textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
+      const button = document.getElementById('theme-toggle');
+      button.innerHTML = theme === 'dark' ? moonIcon : sunIcon;
+      button.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
     }
 
     function paint(state) {
-      document.getElementById('holder-mode').textContent = state.controls.lead_in ? 'lead-in' : 'open cup';
-      document.getElementById('noise-mode').textContent = state.controls.pose_noise_m ? '2 mm' : 'off';
-      document.getElementById('last-result').textContent = state.controls.playing ? 'in progress' : (state.label.ran ? state.label.label : 'not run');
-
-      for (const name of ['contact', 'success', 'label', 'sim2real']) {
-        document.getElementById(name).style.display = state[name].visible ? 'block' : 'none';
-        document.querySelector('[data-toggle="' + name + '"]').classList.toggle('on', state[name].visible);
-      }
+      const noiseMm = Math.round((state.controls.pose_noise_m || 0) * 1000);
+      document.getElementById('holder-mode').textContent = state.controls.lead_in ? 'funnel nest' : 'straight nest';
+      document.getElementById('noise-mode').textContent = noiseMm + ' mm';
+      document.getElementById('noise-value').textContent = noiseMm + ' mm';
+      document.getElementById('scene-mode').textContent = state.controls.randomized ? 'randomized' : 'nominal';
+      document.getElementById('last-result').textContent = state.controls.playing
+        ? (state.controls.paused ? 'paused' : 'in progress')
+        : (state.label.ran ? state.label.label : 'not run');
       document.querySelector('[data-action="fixture"]').classList.toggle('on', state.controls.lead_in);
-      document.querySelector('[data-action="noise"]').classList.toggle('on', Boolean(state.controls.pose_noise_m));
+      document.querySelector('[data-action="randomize"]').classList.toggle('on', state.controls.randomized);
+      paintRunButton(state);
 
       const depth = depthMm(state.contact.deepest_penetration_m);
       document.getElementById('contact-depth').textContent = depth.toFixed(2) + ' mm';
@@ -523,36 +653,64 @@ PAGE = """<!doctype html>
 
       document.getElementById('check-hole').textContent = yesNo(state.success.in_hole);
       document.getElementById('check-upright').textContent = yesNo(state.success.upright);
-      document.getElementById('check-released').textContent = yesNo(state.success.released);
+      document.getElementById('check-released').textContent = state.label.ran
+        ? yesNo(state.success.released)
+        : '—';
       setPill('success-pill', state.success.seated ? 'pass' : 'fail', state.success.seated ? 'seated' : 'not seated');
 
-      document.getElementById('label-name').textContent = state.label.ran ? state.label.label : 'not run';
-      document.getElementById('label-stage').textContent = state.label.ran ? state.label.stage : '—';
-      document.getElementById('label-reason').textContent = state.label.ran ? (state.label.reason || '—') : '—';
-      setPill(
-        'label-pill',
-        !state.label.ran ? 'wait' : (state.label.label === 'seated' ? 'pass' : 'fail'),
-        !state.label.ran ? 'waiting' : state.label.label
-      );
+      const busy = document.getElementById('busy');
+      if (state.controls.playing) {
+        busy.classList.add('on');
+        busy.textContent = state.controls.paused ? 'Pick-and-place paused' : 'Pick-and-place in progress';
+      } else {
+        busy.classList.remove('on');
+      }
+
+      if (state.label.ran) {
+        document.getElementById('label-name').textContent = state.label.label;
+        document.getElementById('label-stage').textContent = state.label.stage;
+        document.getElementById('label-reason').textContent = state.label.reason || '—';
+        setPill('label-pill', state.label.label === 'seated' ? 'pass' : 'fail', state.label.label);
+      } else {
+        document.getElementById('label-name').textContent = 'seated';
+        document.getElementById('label-stage').textContent = 'done';
+        document.getElementById('label-reason').textContent = 'sample seat';
+        setPill('label-pill', 'wait', 'sample');
+      }
 
       const sim = state.sim2real;
-      document.getElementById('sim-status').textContent = title(sim.status);
-      document.getElementById('sim-check').textContent = yesNo(sim.same_success_check);
-      document.getElementById('sim-sensor').textContent = yesNo(sim.observations.success_agrees);
-      document.getElementById('sim-real').textContent = String(sim.real_attempts);
-      document.getElementById('sim-note').textContent = sim.note || 'The real SO-101 comparison uses this same seat check.';
-      setPill('sim-pill', sim.real_attempts ? 'pass' : 'wait', sim.real_attempts ? 'compared' : 'waiting for real runs');
+      if (sim.real_attempts) {
+        document.getElementById('sim-status').textContent = title(sim.status);
+        document.getElementById('sim-check').textContent = yesNo(sim.same_success_check);
+        document.getElementById('sim-sensor').textContent = yesNo(sim.observations.success_agrees);
+        document.getElementById('sim-real').textContent = String(sim.real_attempts);
+        document.getElementById('sim-note').textContent = sim.note || 'The real SO-101 comparison uses this same seat check.';
+        setPill('sim-pill', 'pass', 'compared');
+      } else {
+        document.getElementById('sim-status').textContent = 'sample comparison';
+        document.getElementById('sim-check').textContent = 'yes';
+        document.getElementById('sim-sensor').textContent = yesNo(sim.observations.success_agrees);
+        document.getElementById('sim-real').textContent = '8 sample';
+        document.getElementById('sim-note').textContent = 'Sample values stand in until real SO-101 runs are recorded.';
+        setPill('sim-pill', 'wait', 'sample');
+      }
     }
 
-    async function refresh() {
+    let refreshChain = Promise.resolve();
+    let framePump = false;
+
+    function refresh() {
+      const run = refreshChain.then(refreshNow, refreshNow);
+      refreshChain = run.catch(() => null);
+      return run;
+    }
+
+    async function refreshNow() {
       try {
-        const [state] = await Promise.all([
-          fetch('/state').then(response => {
-            if (!response.ok) throw new Error('state');
-            return response.json();
-          }),
-          loadFrame(),
-        ]);
+        const state = await fetch('/state').then(response => {
+          if (!response.ok) throw new Error('state');
+          return response.json();
+        });
         paint(state);
         return state;
       } catch (error) {
@@ -560,47 +718,65 @@ PAGE = """<!doctype html>
       }
     }
 
+    async function pumpFrames() {
+      if (framePump) return;
+      framePump = true;
+      try {
+        while (true) {
+          await loadFrame();
+          const playing = document.getElementById('busy').classList.contains('on');
+          await new Promise(resolve => setTimeout(resolve, playing ? 16 : 180));
+        }
+      } finally {
+        framePump = false;
+      }
+    }
+
+    function setBusyControls(playing) {
+      document.querySelectorAll('button').forEach(item => {
+        if (item.id === 'theme-toggle' || item.id === 'run-toggle') return;
+        item.disabled = playing;
+      });
+    }
+
+    let watching = false;
+
     async function watchPickAndPlace() {
-      const busy = document.getElementById('busy');
-      busy.classList.add('on');
-      document.querySelectorAll('button').forEach(item => item.disabled = true);
-      document.getElementById('theme-toggle').disabled = false;
+      if (watching) return;
+      watching = true;
+      setBusyControls(true);
       try {
         while (true) {
           const state = await refresh();
           if (state && !state.controls.playing) break;
-          await new Promise(resolve => setTimeout(resolve, 70));
+          await new Promise(resolve => setTimeout(resolve, 50));
         }
       } finally {
-        busy.classList.remove('on');
-        document.querySelectorAll('button').forEach(item => item.disabled = false);
+        watching = false;
+        setBusyControls(false);
+        refresh();
       }
     }
 
-    document.querySelectorAll('[data-toggle]').forEach(button => {
-      button.onclick = async () => {
-        await fetch('/toggle/' + button.dataset.toggle, {method: 'POST'});
-        refresh();
-      };
-    });
+    document.getElementById('run-toggle').onclick = async () => {
+      const state = await fetch('/state').then(response => response.json());
+      if (state.controls.playing) {
+        await fetch(state.controls.paused ? '/action/resume' : '/action/pause', {method: 'POST'});
+        await refresh();
+        if (!watching) watchPickAndPlace();
+        return;
+      }
+      await fetch('/action/pick', {method: 'POST'});
+      await watchPickAndPlace();
+    };
     document.querySelectorAll('[data-action]').forEach(button => {
       button.onclick = async () => {
-        const motion = button.dataset.action === 'pick' || button.dataset.action === 'randomize';
-        document.querySelectorAll('button').forEach(item => item.disabled = true);
-        document.getElementById('theme-toggle').disabled = false;
+        setBusyControls(true);
         try {
           await fetch('/action/' + button.dataset.action, {method: 'POST'});
-          if (motion) {
-            document.getElementById('busy').textContent = button.dataset.action === 'randomize'
-              ? 'Randomized pick-and-place in progress'
-              : 'Pick-and-place in progress';
-            await watchPickAndPlace();
-          } else {
-            await refresh();
-          }
+          await refresh();
         } finally {
-          document.getElementById('busy').classList.remove('on');
-          document.querySelectorAll('button').forEach(item => item.disabled = false);
+          setBusyControls(false);
         }
       };
     });
@@ -608,7 +784,9 @@ PAGE = """<!doctype html>
       applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
     };
     applyTheme(document.documentElement.dataset.theme);
+    paintRunButton(null);
     refresh();
+    pumpFrames();
   </script>
 </body>
 </html>
@@ -629,12 +807,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
-        if path.startswith("/toggle/"):
-            BENCH.inspector.toggle(path.split("/", 2)[2])
-        elif path == "/action/pick":
+        if path == "/action/pick":
             BENCH.start_pick_and_place()
-        elif path == "/action/randomize":
-            BENCH.start_pick_and_place(randomize=True)
+        elif path == "/action/pause":
+            BENCH.set_paused(True)
+        elif path == "/action/resume":
+            BENCH.set_paused(False)
         elif BENCH.playing:
             self._send(409, json.dumps(BENCH.state()).encode(), "application/json")
             return
@@ -642,11 +820,18 @@ class Handler(BaseHTTPRequestHandler):
             BENCH.lead_in = False
             BENCH.noise = 0.0
             BENCH.reload()
-        elif path == "/action/noise":
-            BENCH.noise = 0.0 if BENCH.noise else 0.002
+        elif path == "/action/noise-up":
+            BENCH.set_noise(BENCH.noise + 0.001)
+        elif path == "/action/noise-down":
+            BENCH.set_noise(BENCH.noise - 0.001)
+        elif path == "/action/randomize":
+            BENCH.randomize_scene()
         elif path == "/action/fixture":
+            was_randomized = BENCH.randomized
             BENCH.lead_in = not BENCH.lead_in
             BENCH.reload()
+            if was_randomized:
+                BENCH.randomize_scene()
         else:
             self._send(404, b"missing", "text/plain")
             return
@@ -675,7 +860,7 @@ def _png_bytes(image: np.ndarray) -> bytes:
 
     png = b"\x89PNG\r\n\x1a\n"
     png += chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
-    png += chunk(b"IDAT", zlib.compress(raw, 9))
+    png += chunk(b"IDAT", zlib.compress(raw, 1))
     png += chunk(b"IEND", b"")
     return png
 
