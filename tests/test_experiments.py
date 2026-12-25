@@ -78,11 +78,11 @@ def test_recovery_records_the_first_label_and_the_retry():
     assert rows[0]["recovered_label"]
 
 
-def test_sysid_returns_a_friction_near_the_recording():
+def test_sysid_keeps_the_scene_friction_and_recovers_the_contact_time():
     model = mujoco.MjModel.from_xml_path(str(SCENE))
     result = identify_vial_friction(model)
-    assert result["best_friction"] in (0.3, 0.45, 0.6, 0.75, 0.9)
-    assert result["best_error_m"] >= 0.0
+    assert result["scene_friction"] in result["matching_frictions"]
+    assert result["contact"]["best_timeconst"] == result["contact"]["scene_timeconst"]
 
 
 def test_sensor_and_privileged_views_use_the_same_seat_check():

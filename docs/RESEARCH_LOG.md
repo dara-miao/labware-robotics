@@ -46,6 +46,14 @@ Decisions, experiments, and notes for the labware simulation. Measured sizes and
 - Holder hole radius 8.25 mm, rack well radius 8.5 mm, vial body diameter 15 mm, and cap diameter 16 mm are the current clearance numbers. The seated cap stays above the holder wall.
 - Rack and holder friction, vial mass, pad size, and the closed gripper command are assumed. They are listed in [RESEARCH.md](RESEARCH.md).
 - The README now shows the nominal pick. The vial starts in the rack and ends seated in the holder.
+- The viewer and the browser inspector can show contact trust, the three-part success check, the failure stage, and the sim-to-real path.
+- The centered seat stays seated at timesteps 0.002, 0.001, and 0.0005, and with more solver iterations. Stiff contact and soft contact drop the vial during the carry and penetrate more than 1.5 mm. An elliptic cone tips the vial with a 0.90 mm contact. Extra no-slip iterations tip the vial and reach 4.90 mm.
+- The seven place-offset labels stay the same across those timestep and iteration changes.
+- Pose noise of 1 mm, 2 mm, and 3 mm slips on the lift. At 5 mm, two seeds slip and one misses the grasp.
+- A 10.5 mm lead-in above the open 8.25 mm holder changes the place batch from 1 seated, 3 tilted, and 3 rim to 4 seated and 3 tilted. The lower hole and the lead-in mouth stay open.
+- One recovery seats the +3 mm y rim and the +6 mm x rim. The +3 mm x tilt drops during the retry.
+- Eight domain-randomized episodes seat one vial, drop four, and tip three.
+- Vial friction from 0.3 to 0.75 matches the recorded lift height. Friction 0.9 does not. A drop into the holder identifies the contact time constant as 0.02 s. The real SO-101 comparison is waiting for measured runs.
 
 ### Collision check and contact guardrail
 

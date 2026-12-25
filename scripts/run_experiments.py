@@ -31,9 +31,10 @@ def main() -> None:
         )
     print("randomize:", result["randomize"]["counts"])
     sysid = result["sysid"]
+    contact = sysid["contact"]
     print(
-        f"sysid: scene friction {sysid['scene_friction']} "
-        f"best {sysid['best_friction']} error_mm={sysid['best_error_m']*1000:.3f}"
+        f"sysid: matching frictions {sysid['matching_frictions']} "
+        f"contact time {contact['best_timeconst']} error_mm={contact['best_error_m']*1000:.3f}"
     )
     print("observations agree:", result["observations"]["success_agrees"])
     print("sim2real:", result["sim2real"]["status"])

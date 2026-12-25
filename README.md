@@ -65,6 +65,47 @@ A sweep of the assumed numbers shows a narrow grasp. A grasp offset of 0.5 mm sl
 
 Liquid, powder, pipetting, uncapping, and a trained policy are outside the current work.
 
+## Open the inspector
+
+The viewer shows four panels. Contact says whether the deepest touch stays within 1.5 mm. The success check shows the hole, the upright pose, and the release. The label says which stage broke: grasp, lift, carry, place, release, or done. The sim-to-real panel uses that same seat check and waits for real runs.
+
+On macOS:
+
+```bash
+.venv/bin/mjpython scripts/view.py
+```
+
+Keys: `1` contact, `2` success check, `3` failure label, `4` sim to real, `P` run the pick, `F` lead-in holder, `N` 2 mm pose noise, `D` randomize and pick, `R` reset.
+
+A browser view of the same panels:
+
+```bash
+.venv/bin/python scripts/inspect_app.py
+```
+
+Then open `http://127.0.0.1:8765`.
+
+## Experiments
+
+The measured runs are in [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md). The short version:
+
+- The centered seat stays seated at a smaller timestep and with more solver iterations. A stiffer contact, a softer contact, an elliptic friction cone, and extra no-slip iterations change that seat.
+- The seven place-offset labels stay the same at timesteps 0.002, 0.001, and 0.0005.
+- A 1 mm error in the grasp and place targets slips the vial on the lift.
+- An open lead-in above the holder turns four of the seven place offsets into seats. The lower hole stays open.
+- One recovery motion seats a vial left on the rim. It does not seat a vial that has already tipped.
+- Eight randomized episodes, covering mass, friction, damping, actuator delay, and pose, seat one vial.
+- The lift recording matches vial friction from 0.3 to 0.75. A drop into the holder identifies the contact time constant as 0.02 s.
+- The privileged view includes contact force. The sensor view uses joint positions and a noisy pose. Both use the same seat check.
+
+To repeat the runs:
+
+```bash
+.venv/bin/python scripts/run_experiments.py
+```
+
+The real measurement list is in [docs/MEASUREMENT_SHEET.md](docs/MEASUREMENT_SHEET.md).
+
 ## Run it
 
 Python 3.10 or newer.
