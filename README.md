@@ -89,7 +89,7 @@ On macOS, the MuJoCo window is:
 .venv/bin/mjpython scripts/view.py
 ```
 
-Keys: `1` contact, `2` success check, `3` failure label, `4` sim to real, `P` start pick-and-place, `F` lead-in holder, `N` 2 mm pose noise, `D` randomize and start pick-and-place, `R` reset. The browser inspector plays the pick-and-place. The sun and moon control in the top right switches light mode and dark mode.
+Keys: `1` contact, `2` success check, `3` failure label, `4` sim to real, `P` start pick-and-place, `F` funnel nest, `N` pose error, `D` randomize, `R` reset. The browser inspector plays the pick-and-place from the run button. Randomize changes the scene, and the run button starts the motion after that. Pose error can be set from 0 mm to 5 mm. The funnel nest is the holder with the wider mouth. The sun and moon control in the top right switches light mode and dark mode.
 
 ## Experiments
 

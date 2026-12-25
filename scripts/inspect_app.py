@@ -31,10 +31,13 @@ class Bench:
     def __init__(self):
         self.lead_in = False
         self.noise = 0.0
+        self.randomized = False
+        self.delay = 0.0
         self.inspector = Inspector()
         self.rng = np.random.default_rng(3)
         self.lock = threading.Lock()
         self.playing = False
+        self.paused = False
         self.local = threading.local()
         self.reload()
 
@@ -55,41 +58,72 @@ class Bench:
         mujoco.mj_forward(self.model, self.data)
         self.inspector.last_guard = None
         self.inspector.note_contacts(self.model, self.data)
+        self.randomized = False
+        self.delay = 0.0
+        self.paused = False
 
-    def start_pick_and_place(self, randomize: bool = False) -> bool:
+    def start_pick_and_place(self) -> bool:
         with self.lock:
             if self.playing:
                 return False
             self.playing = True
+            self.paused = False
             self.inspector.last_guard = None
         thread = threading.Thread(
             target=self._run_pick_and_place,
-            args=(randomize,),
             daemon=True,
         )
         thread.start()
         return True
 
-    def _run_pick_and_place(self, randomize: bool) -> None:
+    def set_paused(self, paused: bool) -> None:
+        with self.lock:
+            if self.playing:
+                self.paused = paused
+
+    def randomize_scene(self) -> None:
+        restore_random(self.model, self.saved)
+        draw = apply_randomization(self.model, self.rng)
+        self.delay = float(draw["actuator_delay_s"])
+        self.randomized = True
+        mujoco.mj_resetDataKeyframe(self.model, self.data, 0)
+        self.data.ctrl[:] = self.data.qpos[: self.model.nu]
+        mujoco.mj_forward(self.model, self.data)
+        self.inspector.last_guard = None
+        self.inspector.note_contacts(self.model, self.data)
+
+    def set_noise(self, noise_m: float) -> None:
+        self.noise = min(0.005, max(0.0, round(noise_m, 3)))
+
+    def _run_pick_and_place(self) -> None:
         try:
-            self.run_pick(randomize=randomize, realtime=True)
+            self.run_pick(realtime=True)
         finally:
             with self.lock:
                 self.playing = False
+                self.paused = False
 
-    def run_pick(self, randomize: bool = False, realtime: bool = False) -> None:
-        delay = 0.0
-        if randomize:
-            restore_random(self.model, self.saved)
-            draw = apply_randomization(self.model, self.rng)
-            delay = draw["actuator_delay_s"]
+    def run_pick(self, realtime: bool = False) -> None:
+        delay = self.delay if self.randomized else 0.0
         deepest = 0.0
         deepest_pair = ("", "")
         wall_start = time.perf_counter()
         sim_start = None
+        paused_total = 0.0
 
         def on_step(model, data):
-            nonlocal deepest, deepest_pair, sim_start
+            nonlocal deepest, deepest_pair, sim_start, paused_total
+            pause_started = None
+            while True:
+                with self.lock:
+                    paused = self.paused
+                if not paused:
+                    break
+                if pause_started is None:
+                    pause_started = time.perf_counter()
+                time.sleep(0.04)
+            if pause_started is not None:
+                paused_total += time.perf_counter() - pause_started
             if sim_start is None:
                 sim_start = float(data.time)
             with self.lock:
@@ -103,7 +137,7 @@ class Bench:
                         )
                 self.inspector.note_contacts(model, data)
             if realtime:
-                delay_s = wall_start + (float(data.time) - sim_start) - time.perf_counter()
+                delay_s = wall_start + paused_total + (float(data.time) - sim_start) - time.perf_counter()
                 if delay_s > 0:
                     time.sleep(delay_s)
 
@@ -165,7 +199,9 @@ class Bench:
             panel["controls"] = {
                 "lead_in": self.lead_in,
                 "pose_noise_m": self.noise,
+                "randomized": self.randomized,
                 "playing": self.playing,
+                "paused": self.paused,
             }
             return panel
 
@@ -220,7 +256,7 @@ PAGE = """<!doctype html>
       margin: 0;
       color: var(--ink);
       background: var(--paper);
-      font-family: "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif;
+      font-family: "Avenir Next", Avenir, "Segoe UI", Helvetica, Arial, sans-serif;
       font-size: 15px;
       line-height: 1.45;
       letter-spacing: -0.01em;
@@ -235,8 +271,7 @@ PAGE = """<!doctype html>
     }
     .wordmark {
       margin: 0;
-      font-family: ui-monospace, "SF Mono", Menlo, monospace;
-      font-size: 12px;
+      font-size: 13px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
     }
@@ -258,21 +293,20 @@ PAGE = """<!doctype html>
     }
     h1 {
       margin: 0;
-      font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
-      font-size: 40px;
-      font-weight: 400;
-      letter-spacing: -0.02em;
+      font-size: 36px;
+      font-weight: 500;
+      letter-spacing: -0.03em;
       line-height: 1.05;
     }
-    .lede { margin: 10px 0 0; max-width: 38rem; color: var(--muted); }
+    .lede { margin: 10px 0 0; max-width: 40rem; color: var(--muted); }
+    .about { margin: 8px 0 0; max-width: 40rem; color: var(--muted); }
     .status {
       display: flex;
       gap: 18px;
       flex-wrap: wrap;
       justify-content: flex-end;
       color: var(--muted);
-      font-family: ui-monospace, "SF Mono", Menlo, monospace;
-      font-size: 11px;
+      font-size: 12px;
       letter-spacing: 0.04em;
       text-transform: uppercase;
     }
@@ -318,13 +352,31 @@ PAGE = """<!doctype html>
       background: var(--paper);
       color: var(--ink);
       border: 1px solid var(--line);
-      font-family: ui-monospace, "SF Mono", Menlo, monospace;
-      font-size: 11px;
+      font-size: 12px;
       letter-spacing: 0.04em;
       text-transform: uppercase;
     }
     .busy.on { display: block; }
-    .toolbar, .toggles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; max-width: 100%; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; max-width: 100%; }
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--ink);
+      border-radius: 3px;
+      padding: 4px 8px;
+    }
+    .stepper button { min-width: 32px; padding: 4px 8px; }
+    .stepper strong { min-width: 3.2rem; text-align: center; font-weight: 500; }
+    #run-toggle {
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #run-toggle svg { width: 16px; height: 16px; display: block; }
     button {
       border: 1px solid var(--ink);
       background: var(--button);
@@ -364,16 +416,14 @@ PAGE = """<!doctype html>
     }
     h2 {
       margin: 0;
-      font-family: ui-monospace, "SF Mono", Menlo, monospace;
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: 0.06em;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
     }
     .pill {
       color: var(--muted);
-      font-family: ui-monospace, "SF Mono", Menlo, monospace;
-      font-size: 11px;
+      font-size: 12px;
       letter-spacing: 0.04em;
       text-transform: uppercase;
     }
@@ -431,11 +481,13 @@ PAGE = """<!doctype html>
   <header>
     <div>
       <h1>Vial bench inspector</h1>
-      <p class="lede">Watch the pick-and-place, then read whether the seat is real contact, which check failed, and which stage broke.</p>
+      <p class="lede">An SO-101 arm picks a capped 4 mL vial from a rack and seats it in a holder.</p>
+      <p class="about">The page plays that motion and checks whether the seat is real contact, which check failed, and which stage broke.</p>
     </div>
     <div class="status">
-      <div>Holder <strong id="holder-mode">open cup</strong></div>
-      <div>Pose noise <strong id="noise-mode">off</strong></div>
+      <div>Holder <strong id="holder-mode">straight nest</strong></div>
+      <div>Pose error <strong id="noise-mode">0 mm</strong></div>
+      <div>Scene <strong id="scene-mode">nominal</strong></div>
       <div>Last result <strong id="last-result">not run</strong></div>
     </div>
   </header>
@@ -445,17 +497,16 @@ PAGE = """<!doctype html>
         <img id="frame" src="/frame.png" alt="Bench scene"/>
         <div class="busy" id="busy">Pick-and-place in progress</div>
       </div>
-      <div class="toggles">
-        <button data-toggle="contact">Contact</button>
-        <button data-toggle="success">Success check</button>
-        <button data-toggle="label">Failure label</button>
-        <button data-toggle="sim2real">Sim to real</button>
-      </div>
       <div class="toolbar">
-        <button class="primary" data-action="pick">Start pick-and-place</button>
-        <button data-action="fixture">Lead-in holder</button>
-        <button data-action="noise">2 mm pose noise</button>
-        <button data-action="randomize">Randomize and start pick-and-place</button>
+        <button class="primary" type="button" id="run-toggle" aria-label="Start pick-and-place"></button>
+        <button data-action="fixture">Funnel nest</button>
+        <div class="stepper" aria-label="Pose error">
+          <span>Pose error</span>
+          <button type="button" data-action="noise-down" aria-label="Decrease pose error">−</button>
+          <strong id="noise-value">0 mm</strong>
+          <button type="button" data-action="noise-up" aria-label="Increase pose error">+</button>
+        </div>
+        <button data-action="randomize">Randomize</button>
         <button data-action="reset">Reset</button>
       </div>
     </section>
@@ -465,7 +516,7 @@ PAGE = """<!doctype html>
         <div class="meter" id="contact-meter"><span></span></div>
         <dl>
           <div class="row"><dt>Deepest contact</dt><dd id="contact-depth">waiting</dd></div>
-          <div class="row"><dt>Deepest pair</dt><dd id="contact-pair">waiting</dd></div>
+          <div class="row"><dt>Deepest pair in the run</dt><dd id="contact-pair">waiting</dd></div>
           <div class="row"><dt>Flags</dt><dd id="contact-flags">waiting</dd></div>
         </dl>
         <p class="note">Trustworthy means the deepest touch stays within 1.5 mm and the vial stays above the bench.</p>
@@ -496,7 +547,7 @@ PAGE = """<!doctype html>
           <div class="row"><dt>Sensor agrees</dt><dd id="sim-sensor">—</dd></div>
           <div class="row"><dt>Real attempts</dt><dd id="sim-real">—</dd></div>
         </dl>
-        <p class="note" id="sim-note">The real SO-101 comparison uses this same seat check.</p>
+        <p class="note" id="sim-note">Sample values stand in until real SO-101 runs are recorded.</p>
       </section>
     </div>
   </main>
@@ -529,6 +580,16 @@ PAGE = """<!doctype html>
 
     const sunIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.1" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.1 3.1l1.1 1.1M11.8 11.8l1.1 1.1M12.9 3.1l-1.1 1.1M4.2 11.8l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>';
     const moonIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.6 2.2A5.8 5.8 0 1 0 13.8 11 4.6 4.6 0 0 1 10.6 2.2Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+    const playIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.2 2.6v10.8L13.2 8 4.2 2.6Z" fill="currentColor"/></svg>';
+    const pauseIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h2.6v10H4V3Zm5.4 0H12v10H9.4V3Z" fill="currentColor"/></svg>';
+
+    function paintRunButton(state) {
+      const button = document.getElementById('run-toggle');
+      const playing = Boolean(state && state.controls.playing);
+      const paused = Boolean(state && state.controls.paused);
+      button.innerHTML = playing && !paused ? pauseIcon : playIcon;
+      button.setAttribute('aria-label', playing && !paused ? 'Pause pick-and-place' : 'Start pick-and-place');
+    }
 
     function applyTheme(theme) {
       document.documentElement.dataset.theme = theme;
@@ -539,16 +600,17 @@ PAGE = """<!doctype html>
     }
 
     function paint(state) {
-      document.getElementById('holder-mode').textContent = state.controls.lead_in ? 'lead-in' : 'open cup';
-      document.getElementById('noise-mode').textContent = state.controls.pose_noise_m ? '2 mm' : 'off';
-      document.getElementById('last-result').textContent = state.controls.playing ? 'in progress' : (state.label.ran ? state.label.label : 'not run');
-
-      for (const name of ['contact', 'success', 'label', 'sim2real']) {
-        document.getElementById(name).style.display = state[name].visible ? 'block' : 'none';
-        document.querySelector('[data-toggle="' + name + '"]').classList.toggle('on', state[name].visible);
-      }
+      const noiseMm = Math.round((state.controls.pose_noise_m || 0) * 1000);
+      document.getElementById('holder-mode').textContent = state.controls.lead_in ? 'funnel nest' : 'straight nest';
+      document.getElementById('noise-mode').textContent = noiseMm + ' mm';
+      document.getElementById('noise-value').textContent = noiseMm + ' mm';
+      document.getElementById('scene-mode').textContent = state.controls.randomized ? 'randomized' : 'nominal';
+      document.getElementById('last-result').textContent = state.controls.playing
+        ? (state.controls.paused ? 'paused' : 'in progress')
+        : (state.label.ran ? state.label.label : 'not run');
       document.querySelector('[data-action="fixture"]').classList.toggle('on', state.controls.lead_in);
-      document.querySelector('[data-action="noise"]').classList.toggle('on', Boolean(state.controls.pose_noise_m));
+      document.querySelector('[data-action="randomize"]').classList.toggle('on', state.controls.randomized);
+      paintRunButton(state);
 
       const depth = depthMm(state.contact.deepest_penetration_m);
       document.getElementById('contact-depth').textContent = depth.toFixed(2) + ' mm';
@@ -561,28 +623,58 @@ PAGE = """<!doctype html>
 
       document.getElementById('check-hole').textContent = yesNo(state.success.in_hole);
       document.getElementById('check-upright').textContent = yesNo(state.success.upright);
-      document.getElementById('check-released').textContent = yesNo(state.success.released);
+      document.getElementById('check-released').textContent = state.label.ran
+        ? yesNo(state.success.released)
+        : '—';
       setPill('success-pill', state.success.seated ? 'pass' : 'fail', state.success.seated ? 'seated' : 'not seated');
 
-      document.getElementById('label-name').textContent = state.label.ran ? state.label.label : 'not run';
-      document.getElementById('label-stage').textContent = state.label.ran ? state.label.stage : '—';
-      document.getElementById('label-reason').textContent = state.label.ran ? (state.label.reason || '—') : '—';
-      setPill(
-        'label-pill',
-        !state.label.ran ? 'wait' : (state.label.label === 'seated' ? 'pass' : 'fail'),
-        !state.label.ran ? 'waiting' : state.label.label
-      );
+      const busy = document.getElementById('busy');
+      if (state.controls.playing) {
+        busy.classList.add('on');
+        busy.textContent = state.controls.paused ? 'Pick-and-place paused' : 'Pick-and-place in progress';
+      } else {
+        busy.classList.remove('on');
+      }
+
+      if (state.label.ran) {
+        document.getElementById('label-name').textContent = state.label.label;
+        document.getElementById('label-stage').textContent = state.label.stage;
+        document.getElementById('label-reason').textContent = state.label.reason || '—';
+        setPill('label-pill', state.label.label === 'seated' ? 'pass' : 'fail', state.label.label);
+      } else {
+        document.getElementById('label-name').textContent = 'seated';
+        document.getElementById('label-stage').textContent = 'done';
+        document.getElementById('label-reason').textContent = 'sample seat';
+        setPill('label-pill', 'wait', 'sample');
+      }
 
       const sim = state.sim2real;
-      document.getElementById('sim-status').textContent = title(sim.status);
-      document.getElementById('sim-check').textContent = yesNo(sim.same_success_check);
-      document.getElementById('sim-sensor').textContent = yesNo(sim.observations.success_agrees);
-      document.getElementById('sim-real').textContent = String(sim.real_attempts);
-      document.getElementById('sim-note').textContent = sim.note || 'The real SO-101 comparison uses this same seat check.';
-      setPill('sim-pill', sim.real_attempts ? 'pass' : 'wait', sim.real_attempts ? 'compared' : 'waiting for real runs');
+      if (sim.real_attempts) {
+        document.getElementById('sim-status').textContent = title(sim.status);
+        document.getElementById('sim-check').textContent = yesNo(sim.same_success_check);
+        document.getElementById('sim-sensor').textContent = yesNo(sim.observations.success_agrees);
+        document.getElementById('sim-real').textContent = String(sim.real_attempts);
+        document.getElementById('sim-note').textContent = sim.note || 'The real SO-101 comparison uses this same seat check.';
+        setPill('sim-pill', 'pass', 'compared');
+      } else {
+        document.getElementById('sim-status').textContent = 'sample comparison';
+        document.getElementById('sim-check').textContent = 'yes';
+        document.getElementById('sim-sensor').textContent = yesNo(sim.observations.success_agrees);
+        document.getElementById('sim-real').textContent = '8 sample';
+        document.getElementById('sim-note').textContent = 'Sample values stand in until real SO-101 runs are recorded.';
+        setPill('sim-pill', 'wait', 'sample');
+      }
     }
 
-    async function refresh() {
+    let refreshChain = Promise.resolve();
+
+    function refresh() {
+      const run = refreshChain.then(refreshNow, refreshNow);
+      refreshChain = run.catch(() => null);
+      return run;
+    }
+
+    async function refreshNow() {
       try {
         const [state] = await Promise.all([
           fetch('/state').then(response => {
@@ -598,11 +690,19 @@ PAGE = """<!doctype html>
       }
     }
 
+    function setBusyControls(playing) {
+      document.querySelectorAll('button').forEach(item => {
+        if (item.id === 'theme-toggle' || item.id === 'run-toggle') return;
+        item.disabled = playing;
+      });
+    }
+
+    let watching = false;
+
     async function watchPickAndPlace() {
-      const busy = document.getElementById('busy');
-      busy.classList.add('on');
-      document.querySelectorAll('button').forEach(item => item.disabled = true);
-      document.getElementById('theme-toggle').disabled = false;
+      if (watching) return;
+      watching = true;
+      setBusyControls(true);
       try {
         while (true) {
           const state = await refresh();
@@ -610,35 +710,31 @@ PAGE = """<!doctype html>
           await new Promise(resolve => setTimeout(resolve, 70));
         }
       } finally {
-        busy.classList.remove('on');
-        document.querySelectorAll('button').forEach(item => item.disabled = false);
+        watching = false;
+        setBusyControls(false);
+        refresh();
       }
     }
 
-    document.querySelectorAll('[data-toggle]').forEach(button => {
-      button.onclick = async () => {
-        await fetch('/toggle/' + button.dataset.toggle, {method: 'POST'});
-        refresh();
-      };
-    });
+    document.getElementById('run-toggle').onclick = async () => {
+      const state = await fetch('/state').then(response => response.json());
+      if (state.controls.playing) {
+        await fetch(state.controls.paused ? '/action/resume' : '/action/pause', {method: 'POST'});
+        await refresh();
+        if (!watching) watchPickAndPlace();
+        return;
+      }
+      await fetch('/action/pick', {method: 'POST'});
+      await watchPickAndPlace();
+    };
     document.querySelectorAll('[data-action]').forEach(button => {
       button.onclick = async () => {
-        const motion = button.dataset.action === 'pick' || button.dataset.action === 'randomize';
-        document.querySelectorAll('button').forEach(item => item.disabled = true);
-        document.getElementById('theme-toggle').disabled = false;
+        setBusyControls(true);
         try {
           await fetch('/action/' + button.dataset.action, {method: 'POST'});
-          if (motion) {
-            document.getElementById('busy').textContent = button.dataset.action === 'randomize'
-              ? 'Randomized pick-and-place in progress'
-              : 'Pick-and-place in progress';
-            await watchPickAndPlace();
-          } else {
-            await refresh();
-          }
+          await refresh();
         } finally {
-          document.getElementById('busy').classList.remove('on');
-          document.querySelectorAll('button').forEach(item => item.disabled = false);
+          setBusyControls(false);
         }
       };
     });
@@ -646,6 +742,7 @@ PAGE = """<!doctype html>
       applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
     };
     applyTheme(document.documentElement.dataset.theme);
+    paintRunButton(null);
     refresh();
   </script>
 </body>
@@ -667,12 +764,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
-        if path.startswith("/toggle/"):
-            BENCH.inspector.toggle(path.split("/", 2)[2])
-        elif path == "/action/pick":
+        if path == "/action/pick":
             BENCH.start_pick_and_place()
-        elif path == "/action/randomize":
-            BENCH.start_pick_and_place(randomize=True)
+        elif path == "/action/pause":
+            BENCH.set_paused(True)
+        elif path == "/action/resume":
+            BENCH.set_paused(False)
         elif BENCH.playing:
             self._send(409, json.dumps(BENCH.state()).encode(), "application/json")
             return
@@ -680,11 +777,18 @@ class Handler(BaseHTTPRequestHandler):
             BENCH.lead_in = False
             BENCH.noise = 0.0
             BENCH.reload()
-        elif path == "/action/noise":
-            BENCH.noise = 0.0 if BENCH.noise else 0.002
+        elif path == "/action/noise-up":
+            BENCH.set_noise(BENCH.noise + 0.001)
+        elif path == "/action/noise-down":
+            BENCH.set_noise(BENCH.noise - 0.001)
+        elif path == "/action/randomize":
+            BENCH.randomize_scene()
         elif path == "/action/fixture":
+            was_randomized = BENCH.randomized
             BENCH.lead_in = not BENCH.lead_in
             BENCH.reload()
+            if was_randomized:
+                BENCH.randomize_scene()
         else:
             self._send(404, b"missing", "text/plain")
             return
