@@ -27,13 +27,59 @@ Decisions, experiments, and notes for the labware simulation. Measured sizes and
 - The nominal scripted run seats the vial. After the holder was opened, the seated pose was about `[0.2199, -0.0547, 0.0030]`, upright, and the vial stayed after release.
 - With the earlier holder, the default place-offset batch ended with 2 seated, 2 rim, 2 unseated, and 1 dropped.
 - After the holder walls were rebuilt as an open cup, the same batch ended with 1 seated, 4 unseated, and 2 rim. Only the centered place seated.
+- The carry check was recorded after the vial had already been lowered into the holder. A seated vial is then below the carry height, so a successful place could be marked as not held. The carry is now checked at the end of the carry, before the place lowers the vial.
+- A tipped vial that left the holder was labeled unseated, because the tilted label required the vial to stay over the holder. A vial that is not upright after release is now labeled tilted.
+- After that label change, the default place-offset batch ends with 1 seated, 3 tilted, and 3 rim.
 - A vial dropped straight into the open holder settles on the floor, upright, and stays in the hole.
 - After the vial settles in the rack, contact penetration against the rack floor is about 0.04 mm.
 - Offscreen MuJoCo rendering on the machine used for this build failed until the OpenGL context stopped requiring an accelerated pixel format. The interactive viewer still cannot open there. Shadows on that renderer left broken patches on the bench, so shadows are off.
 
 ### Notes
 
-- Holder hole radius 8.25 mm, rack well radius 8.5 mm, vial body diameter 15 mm, and cap diameter 16 mm are the current clearance numbers. The cap is close to the holder hole.
+- Holder hole radius 8.25 mm, rack well radius 8.5 mm, vial body diameter 15 mm, and cap diameter 16 mm are the current clearance numbers. The seated cap stays above the holder wall.
 - Rack and holder friction, vial mass, pad size, and the closed gripper command are assumed. They are listed in [RESEARCH.md](RESEARCH.md).
-- The next checks are contacts the arm could not have produced, a collision-shape check, and a sweep of the assumed numbers.
 - A recording of the finished simulation belongs on the README after the simulation is accepted. It is not on the page yet.
+
+### Collision check and contact guardrail
+
+- Holder opening, measured through the wall at mid-height: 8.25 mm to 8.42 mm. Body clearance is 0.75 mm. The hole is empty, and the wall is closed at radii 9 mm, 11 mm, and 13 mm.
+- Rack opening: 8.51 mm to 8.81 mm. Body clearance is 1.01 mm. The well is empty, and the wall is closed at the same radii.
+- When the vial is seated, its bottom is about 3 mm above the bench and its top is about 48 mm above the bench. The holder wall ends at 25 mm, so the cap stays above the holder. Cap clearance does not decide this seat.
+- Nominal pick: the vial seats, the deepest contact is 0.87 mm between the rack floor and the vial body, and the vial does not touch any arm geom except the two pads. The guardrail flags penetration deeper than 1.5 mm, contact with another arm geom, or a vial below the bench. The nominal pick has none of those flags.
+
+### Assumed-number sweep
+
+Each row is one scripted pick. Penetration is the deepest contact during that run.
+
+| Change | Result | Deepest contact |
+| --- | --- | --- |
+| none | seated | 0.87 mm, rack floor and vial body |
+| grasp offset 0.5 mm in x | slipped | 2.15 mm, vial body and rack wall |
+| grasp offset 1 mm in x | slipped | 4.18 mm, bench and vial body |
+| grasp offset 1 mm in y | slipped | 2.43 mm, vial body and rack wall |
+| grasp offset 2 mm in x | slipped | 1.50 mm, rack floor and vial body |
+| grasp offset 2 mm in y | slipped | 4.36 mm, bench and vial body |
+| place offset 1 mm in x | tilted | 5.09 mm, bench and vial body |
+| place offset 1 mm in y | seated | 0.87 mm, rack floor and vial body |
+| place offset 2 mm in x | seated | 3.20 mm, holder floor and vial body |
+| place offset 3 mm in x | tilted | 5.20 mm, bench and vial body |
+| vial friction 0.3 | seated | 0.87 mm, rack floor and vial body |
+| vial friction 0.6 | seated | 0.87 mm, rack floor and vial body |
+| vial friction 0.9 | seated | 3.28 mm, holder floor and vial body |
+| closed gripper 0.12 rad | seated | 0.87 mm, rack floor and vial body |
+| closed gripper 0.115 rad | dropped | 5.47 mm, bench and vial body |
+| closed gripper 0.11 rad | slipped | 2.90 mm, vial body and rack wall |
+
+- The grasp is narrow. At the closed command of 0.12 rad, each pad presses the vial with about 0.12 N to 0.15 N. During the lift the vial slides up in the pads, and the pads finish on the cap. A grasp offset of 0.5 mm already slips or drops the vial.
+- Closing tighter does not fix that. With the pose compensated for the tighter close, 0.115 rad drops the vial during the carry, and 0.11 rad slips on the lift.
+- Place results are not ordered by offset size. At the default timestep, a 1 mm place offset in y seats, a 1 mm offset in x tips the vial, and a 2 mm offset in x seats after the vial leaves the pads and falls into the holder.
+- A seated label can still include a bad contact. The 2 mm place offset and the 0.9 vial friction both seat, and both reach about 3.2 mm of penetration on the holder floor.
+- A tipped vial that lands on the bench can sink several millimetres into the bench during the impact, then settle near the lying height of 7.5 mm. A vial dropped on its side shows the same kind of impact penetration, about 3.4 mm, and then settles at about 7.4 mm.
+- The default place batch, with offsets of 3 mm and 6 mm, kept the same labels at timesteps 0.002, 0.001, and 0.0005: 1 seated, 3 tilted, and 3 rim. The 1 mm place offset in x tipped at 0.002 and seated at 0.0005. That one outcome depends on the timestep.
+- Solver settings also change the outcome. No-slip iterations kept a 1 mm grasp offset from slipping, and the nominal place then ended on the rim. An elliptic friction cone and a higher friction impedance both changed the nominal seat into a tilt.
+
+### Notes after the checks
+
+- The numbers that decided the nominal seat in this sweep are the grasp offset, the place offset, and the closed gripper command. Vial friction from 0.3 to 0.9 still seated.
+- A failed seat is not automatically a real miss. Several failed runs, and two seated runs, include contact deeper than 1.5 mm.
+- Vial diameter and holder clearance have not been swept yet. Those changes need the collision walls rebuilt around the new opening.

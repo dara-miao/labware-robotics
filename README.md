@@ -23,7 +23,7 @@ A failed place can come from the grasp, the carry, or the contact between the vi
 | slipped | The gripper touched the vial, and the vial was not lifted |
 | dropped | The vial was lifted, then lost before the place finished |
 | rim | The vial ended near the holder, and it is not seated |
-| tilted | The vial is near the holder and not upright |
+| tilted | The vial is not upright after release |
 | unseated | The place failed in another way |
 
 The drawn rack and holder are the shapes that collide. Each hole is open, so the vial has to enter through that opening. Sizes and friction values are marked sourced, borrowed, or assumed in [docs/RESEARCH.md](docs/RESEARCH.md). Decisions, experiments, and notes are in [docs/RESEARCH_LOG.md](docs/RESEARCH_LOG.md).
@@ -39,20 +39,22 @@ The same motion is then repeated with the place target shifted by a few millimet
 | Place offset | Result |
 | --- | --- |
 | none | seated |
-| +3 mm in x | unseated |
-| −3 mm in x | unseated |
-| +3 mm in y | unseated |
-| −3 mm in y | unseated |
+| +3 mm in x | tilted |
+| −3 mm in x | tilted |
+| +3 mm in y | rim |
+| −3 mm in y | tilted |
 | +6 mm in x | rim |
 | +6 mm in y | rim |
 
-That batch ends with 1 seated, 4 unseated, and 2 rim. The centered place works. A few millimetres of place error does not.
+That batch ends with 1 seated, 3 tilted, and 3 rim. The centered place works. A 3 mm place error does not.
+
+The holder opening measures 8.25 mm to 8.42 mm, and the rack opening measures 8.51 mm to 8.81 mm. Both walls are closed around the hole. On the nominal pick, the deepest contact is 0.87 mm, and the vial touches only the pads, the rack, and the holder.
+
+A sweep of the assumed numbers shows a narrow grasp. A grasp offset of 0.5 mm slips. Closing the gripper past 0.12 rad drops or slips the vial. Vial friction from 0.3 to 0.9 still seats the centered place. Some seated runs, and several failed runs, include contact deeper than 1.5 mm. Those contacts are logged with the labels in [docs/RESEARCH_LOG.md](docs/RESEARCH_LOG.md).
 
 ## What comes next
 
-- Check for contacts the arm could not have produced.
-- Check the collision shapes of the vial, rack, and holder against the drawn scene.
-- Vary the assumed numbers: friction, grasp offset, vial diameter, and holder clearance.
+- Vary vial diameter and holder clearance, and rebuild the collision walls for each opening.
 - Repeat the same task on a real SO-101 and compare the failures.
 
 Liquid, powder, pipetting, uncapping, and a trained policy are outside the current work.
@@ -67,9 +69,11 @@ python3 -m venv .venv
 .venv/bin/python -m pytest
 .venv/bin/python scripts/run_pick.py
 .venv/bin/python scripts/run_trials.py
+.venv/bin/python scripts/run_checks.py
+.venv/bin/python scripts/run_sweep.py
 ```
 
-`run_pick.py` prints the nominal place. `run_trials.py` prints one line per offset and the label counts.
+`run_pick.py` prints the nominal place. `run_trials.py` prints one line per offset and the label counts. `run_checks.py` measures the rack and holder openings and checks the nominal contacts. `run_sweep.py` repeats the pick while changing the grasp offset, the place offset, the vial friction, and the closed gripper command.
 
 To save a picture of the scene:
 
@@ -93,7 +97,7 @@ To open the viewer on macOS:
 - Bench: a lab table against a plain wall. The contact surface is the table top.
 - Grasp: the jaw meshes are drawn. Contact uses two small pads on the jaws. The raw jaw meshes slipped on the vial and sank into it.
 
-Code for the grasp, the scripted motion, and the trial labels is in `vial_bench/`. The scene file is `models/scene.xml`.
+Code for the grasp, the scripted motion, the trial labels, the collision check, and the sweep is in `vial_bench/`. The scene file is `models/scene.xml`.
 
 ## License
 

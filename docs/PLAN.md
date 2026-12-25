@@ -15,10 +15,10 @@ Repeat the same task on a real SO-101: same vial, rack, and holder, then compare
 1. Bench scene: arm, rack, capped vial, holder. Done.
 2. Scripted pick and place. Success means the vial is seated and stays seated. Done for the nominal pose.
 3. Trial harness with outcome labels. Done for a small batch of place offsets.
-4. Guardrail for contacts the arm could not have produced.
-5. Collision-geometry check on the vial, rack, and holder.
-6. Sweep of assumed numbers: friction, grasp offset, vial diameter, holder clearance.
-7. README with the result.
+4. Guardrail for contacts the arm could not have produced. Done for the scripted pick.
+5. Collision-geometry check on the vial, rack, and holder. Done for the current openings.
+6. Sweep of assumed numbers: friction, grasp offset, place offset, and closed gripper. Done for the current scene. Vial diameter and holder clearance are still open.
+7. README with the result. Updated with the labeled batch, the opening check, and the sweep.
 
 ## Left for later
 
