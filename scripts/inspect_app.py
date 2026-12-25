@@ -146,7 +146,7 @@ PAGE = """<!doctype html>
       justify-content: space-between;
       gap: 24px;
       align-items: flex-end;
-      padding: 28px 32px 18px;
+      padding: 20px 32px 14px;
     }
     .eyebrow {
       margin: 0 0 6px;
@@ -155,7 +155,7 @@ PAGE = """<!doctype html>
       letter-spacing: 0.14em;
       text-transform: uppercase;
     }
-    h1 { margin: 0; font-size: 30px; font-weight: 650; letter-spacing: -0.03em; }
+    h1 { margin: 0; font-size: 28px; font-weight: 650; letter-spacing: -0.03em; }
     .lede { margin: 8px 0 0; max-width: 46rem; color: var(--muted); line-height: 1.45; }
     .status {
       display: flex;
@@ -176,6 +176,7 @@ PAGE = """<!doctype html>
       display: grid;
       grid-template-columns: minmax(320px, 680px) minmax(320px, 1fr);
       gap: 20px;
+      align-items: start;
       padding: 0 32px 32px;
     }
     .scene, .panel {
@@ -222,14 +223,20 @@ PAGE = """<!doctype html>
       border-color: var(--teal);
       color: #fff;
     }
-    .side { display: grid; gap: 12px; align-content: start; }
-    .panel { padding: 16px 16px 14px; }
+    .side {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-content: start;
+      align-items: start;
+    }
+    .panel { padding: 14px 16px 12px; }
     .panel-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     h2 { margin: 0; font-size: 16px; font-weight: 650; }
     .pill {
@@ -274,12 +281,13 @@ PAGE = """<!doctype html>
       font-size: 14px;
     }
     .check b { font-weight: 650; }
-    .note { margin: 10px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .note { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
     @media (max-width: 980px) {
       header, main { padding-left: 16px; padding-right: 16px; }
       header { flex-direction: column; align-items: flex-start; }
       .status { justify-content: flex-start; }
       main { grid-template-columns: 1fr; }
+      .side { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -287,7 +295,7 @@ PAGE = """<!doctype html>
   <header>
     <div>
       <p class="eyebrow">Labware bench</p>
-      <h1>Vial inspector</h1>
+      <h1>Vial bench inspector</h1>
       <p class="lede">Watch the pick, then read whether the seat is real contact, which check failed, and which stage broke.</p>
     </div>
     <div class="status">
@@ -321,11 +329,11 @@ PAGE = """<!doctype html>
         <div class="panel-head"><h2>Contact</h2><span class="pill wait" id="contact-pill">waiting</span></div>
         <div class="meter" id="contact-meter"><span></span></div>
         <dl>
-          <div class="row"><dt>Deepest contact</dt><dd id="contact-depth">—</dd></div>
-          <div class="row"><dt>Contact pair</dt><dd id="contact-pair">—</dd></div>
-          <div class="row"><dt>Flags</dt><dd id="contact-flags">—</dd></div>
+          <div class="row"><dt>Deepest contact</dt><dd id="contact-depth">waiting</dd></div>
+          <div class="row"><dt>Contact pair</dt><dd id="contact-pair">waiting</dd></div>
+          <div class="row"><dt>Flags</dt><dd id="contact-flags">waiting</dd></div>
         </dl>
-        <p class="note">A contact stays trustworthy when the deepest touch is within 1.5 mm, the vial stays above the bench, and the arm does not hit the vial with another part.</p>
+        <p class="note">Trustworthy means the deepest touch stays within 1.5 mm and the vial stays above the bench.</p>
       </section>
       <section class="panel" id="success">
         <div class="panel-head"><h2>Success check</h2><span class="pill wait" id="success-pill">waiting</span></div>
@@ -334,7 +342,7 @@ PAGE = """<!doctype html>
           <div class="check"><span>Upright</span><b id="check-upright">—</b></div>
           <div class="check"><span>Released</span><b id="check-released">—</b></div>
         </div>
-        <p class="note">A seat needs all three. The vial has to stay in the holder after the gripper opens and the arm moves away.</p>
+        <p class="note">A seat needs the hole, an upright vial, and a clear gripper.</p>
       </section>
       <section class="panel" id="label">
         <div class="panel-head"><h2>Failure label</h2><span class="pill wait" id="label-pill">waiting</span></div>
@@ -343,7 +351,7 @@ PAGE = """<!doctype html>
           <div class="row"><dt>Stage</dt><dd id="label-stage">—</dd></div>
           <div class="row"><dt>Reason</dt><dd id="label-reason">—</dd></div>
         </dl>
-        <p class="note">The stage says where the attempt broke: grasp, lift, carry, place, release, recover, or done.</p>
+        <p class="note">The stage is grasp, lift, carry, place, release, recover, or done.</p>
       </section>
       <section class="panel" id="sim2real">
         <div class="panel-head"><h2>Sim to real</h2><span class="pill wait" id="sim-pill">waiting</span></div>
@@ -360,6 +368,10 @@ PAGE = """<!doctype html>
   <script>
     const yesNo = value => value ? 'yes' : 'no';
     const title = value => value ? value.replaceAll('_', ' ') : '—';
+    const pairName = names => {
+      const shown = (names || []).filter(Boolean).map(title);
+      return shown.length ? shown.join(' / ') : 'none';
+    };
 
     function setPill(id, kind, text) {
       const pill = document.getElementById(id);
@@ -371,9 +383,20 @@ PAGE = """<!doctype html>
       return Math.abs(Number(meters) || 0) * 1000;
     }
 
+    function loadFrame() {
+      const frame = document.getElementById('frame');
+      return new Promise(resolve => {
+        frame.onload = () => resolve();
+        frame.onerror = () => resolve();
+        frame.src = '/frame.png?t=' + Date.now();
+      });
+    }
+
     async function refresh() {
-      const state = await (await fetch('/state')).json();
-      document.getElementById('frame').src = '/frame.png?t=' + Date.now();
+      const [state] = await Promise.all([
+        fetch('/state').then(response => response.json()),
+        loadFrame(),
+      ]);
       document.getElementById('holder-mode').textContent = state.controls.lead_in ? 'lead-in' : 'open cup';
       document.getElementById('noise-mode').textContent = state.controls.pose_noise_m ? '2 mm' : 'off';
       document.getElementById('last-result').textContent = state.label.ran ? state.label.label : 'not run';
@@ -386,9 +409,8 @@ PAGE = """<!doctype html>
       document.querySelector('[data-action="noise"]').classList.toggle('on', Boolean(state.controls.pose_noise_m));
 
       const depth = depthMm(state.contact.deepest_penetration_m);
-      const pair = (state.contact.deepest_pair || []).filter(Boolean);
       document.getElementById('contact-depth').textContent = depth.toFixed(2) + ' mm';
-      document.getElementById('contact-pair').textContent = pair.length ? pair.join(' / ') : 'none';
+      document.getElementById('contact-pair').textContent = pairName(state.contact.deepest_pair);
       document.getElementById('contact-flags').textContent = state.contact.flags.length ? state.contact.flags.join(', ') : 'none';
       const meter = document.getElementById('contact-meter');
       meter.classList.toggle('bad', !state.contact.trustworthy);
@@ -428,7 +450,10 @@ PAGE = """<!doctype html>
       button.onclick = async () => {
         const busy = button.dataset.action === 'pick' || button.dataset.action === 'randomize';
         document.querySelectorAll('button').forEach(item => item.disabled = true);
-        if (busy) document.getElementById('busy').classList.add('on');
+        if (busy) {
+          document.getElementById('busy').textContent = button.dataset.action === 'randomize' ? 'Running a randomized pick' : 'Running the pick';
+          document.getElementById('busy').classList.add('on');
+        }
         try {
           await fetch('/action/' + button.dataset.action, {method: 'POST'});
           await refresh();
@@ -466,7 +491,9 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/action/randomize":
             BENCH.run_pick(randomize=True)
         elif path == "/action/reset":
-            BENCH.reset()
+            BENCH.lead_in = False
+            BENCH.noise = 0.0
+            BENCH.reload()
         elif path == "/action/noise":
             BENCH.noise = 0.0 if BENCH.noise else 0.002
         elif path == "/action/fixture":
