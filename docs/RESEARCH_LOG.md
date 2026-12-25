@@ -52,6 +52,7 @@ Decisions, experiments, and notes for the labware simulation. Measured sizes and
 - The inspector action is start pick-and-place. The scene plays that motion, and the page has light mode and dark mode.
 - The inspector page uses a warm gray field, charcoal type, hairline rules, and an orange primary action. Panel labels are small mono type. The theme control is a sun or moon mark in the top right.
 - The inspector uses one sans family. The four panels stay visible. The run control is a play and pause mark. Funnel nest, pose error from 0 mm to 5 mm, and Randomize are separate from the run. Idle label and sim-to-real fields show marked sample values until a run or a real log fills them.
+- Play rewinds the scene to the rack pose, then starts the motion. The inspector publishes frames from a background render, so the pick-and-place playback updates faster than the earlier one-frame-at-a-time refresh.
 - The centered seat stays seated at timesteps 0.002, 0.001, and 0.0005, and with more solver iterations. Stiff contact and soft contact drop the vial during the carry and penetrate more than 1.5 mm. An elliptic cone tips the vial with a 0.90 mm contact. Extra no-slip iterations tip the vial and reach 4.90 mm.
 - The seven place-offset labels stay the same across those timestep and iteration changes.
 - Pose noise of 1 mm, 2 mm, and 3 mm slips on the lift. At 5 mm, two seeds slip and one misses the grasp.

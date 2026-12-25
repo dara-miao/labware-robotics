@@ -38,37 +38,38 @@ class Bench:
         self.lock = threading.Lock()
         self.playing = False
         self.paused = False
-        self.local = threading.local()
+        self.frame_lock = threading.Lock()
+        self.frame_bytes = b""
         self.reload()
+        threading.Thread(target=self._publish_frames, daemon=True).start()
 
     def reload(self) -> None:
-        renderer = getattr(self.local, "renderer", None)
-        if renderer is not None:
-            renderer.close()
-            self.local.renderer = None
         self.model = load_model(lead_in=self.lead_in)
         self.data = mujoco.MjData(self.model)
         self.saved = snapshot_random(self.model)
         self.reset()
 
-    def reset(self) -> None:
-        restore_random(self.model, self.saved)
+    def rewind(self) -> None:
         mujoco.mj_resetDataKeyframe(self.model, self.data, 0)
         self.data.ctrl[:] = self.data.qpos[: self.model.nu]
         mujoco.mj_forward(self.model, self.data)
         self.inspector.last_guard = None
         self.inspector.note_contacts(self.model, self.data)
+        self.paused = False
+
+    def reset(self) -> None:
+        restore_random(self.model, self.saved)
+        self.rewind()
         self.randomized = False
         self.delay = 0.0
-        self.paused = False
 
     def start_pick_and_place(self) -> bool:
         with self.lock:
             if self.playing:
                 return False
+            self.rewind()
             self.playing = True
             self.paused = False
-            self.inspector.last_guard = None
         thread = threading.Thread(
             target=self._run_pick_and_place,
             daemon=True,
@@ -180,18 +181,47 @@ class Bench:
             )
 
     def frame_png(self) -> bytes:
-        renderer = getattr(self.local, "renderer", None)
-        model_id = id(self.model)
-        if renderer is None or getattr(self.local, "model_id", None) != model_id:
-            if renderer is not None:
-                renderer.close()
-            renderer = make_renderer(self.model, height=480, width=640)
-            self.local.renderer = renderer
-            self.local.model_id = model_id
-        with self.lock:
-            renderer.update_scene(self.data, camera="bench")
-            image = renderer.render().copy()
+        with self.frame_lock:
+            cached = self.frame_bytes
+        if cached:
+            return cached
+        return self._render_png()
+
+    def _render_png(self) -> bytes:
+        renderer = make_renderer(self.model, height=480, width=640)
+        try:
+            with self.lock:
+                renderer.update_scene(self.data, camera="bench")
+                image = renderer.render().copy()
+        finally:
+            renderer.close()
         return _png_bytes(image)
+
+    def _publish_frames(self) -> None:
+        renderer = None
+        model_id = None
+        scratch = None
+        while True:
+            with self.lock:
+                model = self.model
+                playing = self.playing and not self.paused
+                if scratch is None or id(model) != model_id:
+                    scratch = mujoco.MjData(model)
+                    model_id = id(model)
+                    renew = True
+                else:
+                    renew = False
+                mujoco.mj_copyData(scratch, model, self.data)
+            if renderer is None or renew:
+                if renderer is not None:
+                    renderer.close()
+                renderer = make_renderer(model, height=480, width=640)
+            renderer.update_scene(scratch, camera="bench")
+            png = _png_bytes(renderer.render())
+            with self.frame_lock:
+                self.frame_bytes = png
+            if not playing:
+                time.sleep(0.12)
 
     def state(self) -> dict:
         with self.lock:
@@ -667,6 +697,7 @@ PAGE = """<!doctype html>
     }
 
     let refreshChain = Promise.resolve();
+    let framePump = false;
 
     function refresh() {
       const run = refreshChain.then(refreshNow, refreshNow);
@@ -676,17 +707,28 @@ PAGE = """<!doctype html>
 
     async function refreshNow() {
       try {
-        const [state] = await Promise.all([
-          fetch('/state').then(response => {
-            if (!response.ok) throw new Error('state');
-            return response.json();
-          }),
-          loadFrame(),
-        ]);
+        const state = await fetch('/state').then(response => {
+          if (!response.ok) throw new Error('state');
+          return response.json();
+        });
         paint(state);
         return state;
       } catch (error) {
         return null;
+      }
+    }
+
+    async function pumpFrames() {
+      if (framePump) return;
+      framePump = true;
+      try {
+        while (true) {
+          await loadFrame();
+          const playing = document.getElementById('busy').classList.contains('on');
+          await new Promise(resolve => setTimeout(resolve, playing ? 16 : 180));
+        }
+      } finally {
+        framePump = false;
       }
     }
 
@@ -707,7 +749,7 @@ PAGE = """<!doctype html>
         while (true) {
           const state = await refresh();
           if (state && !state.controls.playing) break;
-          await new Promise(resolve => setTimeout(resolve, 70));
+          await new Promise(resolve => setTimeout(resolve, 50));
         }
       } finally {
         watching = false;
@@ -744,6 +786,7 @@ PAGE = """<!doctype html>
     applyTheme(document.documentElement.dataset.theme);
     paintRunButton(null);
     refresh();
+    pumpFrames();
   </script>
 </body>
 </html>
@@ -817,7 +860,7 @@ def _png_bytes(image: np.ndarray) -> bytes:
 
     png = b"\x89PNG\r\n\x1a\n"
     png += chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
-    png += chunk(b"IDAT", zlib.compress(raw, 9))
+    png += chunk(b"IDAT", zlib.compress(raw, 1))
     png += chunk(b"IEND", b"")
     return png
 
