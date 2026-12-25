@@ -108,6 +108,7 @@ def guard_pick(
         "flags": flags,
         "vial_pos": result.vial_pos,
         "upright": result.upright,
+        "reason": result.reason,
     }
 
 
