@@ -69,6 +69,17 @@ Each row is one scripted pick. Penetration is the deepest contact during that ru
 | closed gripper 0.12 rad | seated | 0.87 mm, rack floor and vial body |
 | closed gripper 0.115 rad | dropped | 5.47 mm, bench and vial body |
 | closed gripper 0.11 rad | slipped | 2.90 mm, vial body and rack wall |
+| holder hole 7.60 mm | tilted | 5.33 mm |
+| holder hole 7.80 mm | seated | 1.47 mm |
+| holder hole 8.00 mm | seated | 1.28 mm |
+| holder hole 8.25 mm | seated | 0.87 mm |
+| holder hole 8.50 mm | seated | 0.87 mm |
+| holder hole 9.00 mm | seated | 0.87 mm |
+| vial diameter 14.0 mm | slipped | 2.24 mm |
+| vial diameter 14.5 mm | seated | 0.87 mm |
+| vial diameter 15.0 mm | seated | 0.87 mm |
+| vial diameter 15.5 mm | dropped | 6.78 mm |
+| vial diameter 16.0 mm | dropped | 3.68 mm |
 
 - The grasp is narrow. At the closed command of 0.12 rad, each pad presses the vial with about 0.12 N to 0.15 N. During the lift the vial slides up in the pads, and the pads finish on the cap. A grasp offset of 0.5 mm already slips or drops the vial.
 - Closing tighter does not fix that. With the pose compensated for the tighter close, 0.115 rad drops the vial during the carry, and 0.11 rad slips on the lift.
@@ -80,6 +91,8 @@ Each row is one scripted pick. Penetration is the deepest contact during that ru
 
 ### Notes after the checks
 
-- The numbers that decided the nominal seat in this sweep are the grasp offset, the place offset, and the closed gripper command. Vial friction from 0.3 to 0.9 still seated.
+- The numbers that decided the nominal seat in this sweep are the grasp offset, the place offset, the closed gripper command, the vial diameter, and the holder hole.
+- Vial friction from 0.3 to 0.9 still seated.
+- With the 15 mm vial, a holder hole of 7.60 mm tips the vial. Holes from 7.80 mm to 9.00 mm still seat the centered place. The wall was rebuilt for each hole and stayed closed.
+- Vial diameter changes the grasp. At 14.0 mm the pads touch the vial and the lift slips. At 14.5 mm and 15.0 mm the vial seats. At 15.5 mm and 16.0 mm the vial lifts, then drops during the carry.
 - A failed seat is not automatically a real miss. Several failed runs, and two seated runs, include contact deeper than 1.5 mm.
-- Vial diameter and holder clearance have not been swept yet. Those changes need the collision walls rebuilt around the new opening.

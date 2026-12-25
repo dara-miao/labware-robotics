@@ -50,11 +50,11 @@ That batch ends with 1 seated, 3 tilted, and 3 rim. The centered place works. A 
 
 The holder opening measures 8.25 mm to 8.42 mm, and the rack opening measures 8.51 mm to 8.81 mm. Both walls are closed around the hole. On the nominal pick, the deepest contact is 0.87 mm, and the vial touches only the pads, the rack, and the holder.
 
-A sweep of the assumed numbers shows a narrow grasp. A grasp offset of 0.5 mm slips. Closing the gripper past 0.12 rad drops or slips the vial. Vial friction from 0.3 to 0.9 still seats the centered place. Some seated runs, and several failed runs, include contact deeper than 1.5 mm. Those contacts are logged with the labels in [docs/RESEARCH_LOG.md](docs/RESEARCH_LOG.md).
+A sweep of the assumed numbers shows a narrow grasp. A grasp offset of 0.5 mm slips. Closing the gripper past 0.12 rad drops or slips the vial. Vial friction from 0.3 to 0.9 still seats the centered place. With the 15 mm vial, a holder hole of 7.60 mm tips the vial, and holes from 7.80 mm to 9.00 mm still seat. A 14.0 mm vial slips on the lift. A 15.5 mm vial lifts, then drops during the carry. Some seated runs, and several failed runs, include contact deeper than 1.5 mm. Those contacts are logged with the labels in [docs/RESEARCH_LOG.md](docs/RESEARCH_LOG.md).
 
 ## What comes next
 
-- Vary vial diameter and holder clearance, and rebuild the collision walls for each opening.
+- Separate the failed seats that also have a deep contact from the failed seats whose contacts stay shallow.
 - Repeat the same task on a real SO-101 and compare the failures.
 
 Liquid, powder, pipetting, uncapping, and a trained policy are outside the current work.
@@ -73,7 +73,7 @@ python3 -m venv .venv
 .venv/bin/python scripts/run_sweep.py
 ```
 
-`run_pick.py` prints the nominal place. `run_trials.py` prints one line per offset and the label counts. `run_checks.py` measures the rack and holder openings and checks the nominal contacts. `run_sweep.py` repeats the pick while changing the grasp offset, the place offset, the vial friction, and the closed gripper command.
+`run_pick.py` prints the nominal place. `run_trials.py` prints one line per offset and the label counts. `run_checks.py` measures the rack and holder openings and checks the nominal contacts. `run_sweep.py` repeats the pick while changing the grasp offset, the place offset, the vial friction, the closed gripper command, the vial diameter, and the holder hole.
 
 To save a picture of the scene:
 
