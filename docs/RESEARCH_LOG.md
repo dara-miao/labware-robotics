@@ -39,6 +39,7 @@ Decisions, experiments, and notes for the labware simulation. Measured sizes and
 - Offscreen MuJoCo rendering on the machine used for this build failed until the OpenGL context stopped requiring an accelerated pixel format. The interactive viewer still cannot open there. Shadows on that renderer left broken patches on the bench, so shadows are off.
 - The bench scene now has a finite table, legs, a tiled floor, walls, and a window. The contact surface is still the invisible plane at the table top. After that change, the nominal pick still seated the vial at about `[0.2199, -0.0547, 0.0030]`.
 - The bench texture was too faint, so the table read as flat gray. The bench is now a darker epoxy surface. The table, backsplash, outlet, arm cable, and extra side props are drawn only. A visual rack block left a gap around the real well, so that block was removed. The rack and holder holes stay the colliding shapes. After the darker bench, the nominal pick still seated the vial at about `[0.2199, -0.0547, 0.0030]`.
+- The bench is now a light lab room: a pale table, white cabinets, a shelf, a hood, and brighter walls. Reagent bottles, a wash bottle, a flask, an open tip box, and a well plate sit off the pick path and do not collide. The rack and holder holes stay open. After that change, the nominal pick still seated the vial at about `[0.2199, -0.0547, 0.0030]`.
 
 ### Notes
 

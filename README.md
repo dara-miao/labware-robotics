@@ -83,7 +83,7 @@ To save a picture of the scene:
 .venv/bin/python scripts/render_scene.py
 ```
 
-That script needs an OpenGL context. If the picture cannot be saved, the tests still check that the scene loads and the vial settles in the rack.
+That script saves the bench, wide, room, and top views. It needs an OpenGL context. If the picture cannot be saved, the tests still check that the scene loads and the vial settles in the rack.
 
 To open the viewer on macOS:
 
@@ -96,7 +96,7 @@ To open the viewer on macOS:
 - Arm: SO-101 follower from [TheRobotStudio/SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100), Apache 2.0, stored under `models/so101`.
 - Vial: 4 mL, 15 mm outer diameter, 45 mm capped height.
 - Rack and holder: open wells. The drawn walls and floors collide.
-- Bench: a dark epoxy lab table with legs, a backsplash, a tiled floor, walls, and a window. The contact surface is the table top. Bottles, a tray, a tip box, a pipette, a notebook, and the arm cable sit off the pick path. They are drawn only, and they do not collide.
+- Bench: a light lab table with white cabinets, a backsplash, a vinyl floor, walls, a window, a shelf, and a hood. The contact surface is the table top. Reagent bottles, a wash bottle, a flask, a tip box, a well plate, a tray, a pipette, a notebook, and the arm cable sit off the pick path. They are drawn only, and they do not collide.
 - Rack and holder holes stay open. The table, walls, and props do not cover those holes.
 - Grasp: the jaw meshes are drawn. Contact uses two small pads on the jaws. The raw jaw meshes slipped on the vial and sank into it.
 
