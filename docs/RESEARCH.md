@@ -37,3 +37,14 @@ Every size used in the scene is marked sourced, borrowed, or assumed.
 | Cap friction | 0.7 | assumed |
 
 The holder hole is wider than the 15 mm vial body and close to the 16 mm cap. Whether the cap can enter the hole is part of the later seating check.
+
+## Grasp pads
+
+| Item | Value | Status |
+| --- | --- | --- |
+| Pad shape | sphere, radius 4 mm | assumed |
+| Pad friction | 1.2 | assumed |
+| Closed gripper command | 0.12 rad | assumed, chosen so the pads hold the vial |
+| Jaw mesh collision | off | assumed modelling choice |
+
+The official SO-101 jaw meshes are kept for the picture. Their contact slipped during the lift and penetrated the vial, so the grasp uses the pads.

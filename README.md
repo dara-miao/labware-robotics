@@ -16,7 +16,11 @@ Warp’s robot-learning work is broader than this move. Their hiring pages descr
 
 ## Current status
 
-Milestone 1: the bench scene loads. The arm is an SO-101. A 4 mL capped vial stands in a rack. An empty holder sits beside it.
+The bench scene loads. A scripted SO-101 motion picks the capped vial from the rack and seats it in the holder. After release, the vial stays in the holder, upright.
+
+```bash
+.venv/bin/python scripts/run_pick.py
+```
 
 ## Run it
 
@@ -40,6 +44,7 @@ To open the viewer on macOS:
 - Arm: SO-101 follower model from [TheRobotStudio/SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100), Apache 2.0, stored under `models/so101`.
 - Vial: 4 mL, 15 mm outer diameter, 45 mm capped height.
 - Rack and holder holes are built from a ring of boxes, so the hole stays open in the collision geometry.
+- The jaw meshes are drawn, but the grasp contacts use two small pads. The raw jaw meshes slipped on the vial and dug into it.
 - Numbers without a reliable source are listed in [docs/RESEARCH.md](docs/RESEARCH.md).
 
 ## License

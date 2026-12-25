@@ -12,8 +12,8 @@ Repeat the same task on a real SO-101: same vial, rack, and holder, then compare
 
 ## Milestones
 
-1. Bench scene: arm, rack, capped vial, holder.
-2. Scripted pick and place. Success means the vial is seated and stays seated.
+1. Bench scene: arm, rack, capped vial, holder. Done.
+2. Scripted pick and place. Success means the vial is seated and stays seated. Done for the nominal pose.
 3. Trial harness with outcome labels.
 4. Guardrail for contacts the arm could not have produced.
 5. Collision-geometry check on the vial, rack, and holder.
