@@ -26,7 +26,7 @@ A failed place can come from the grasp, the carry, or the contact between the vi
 | tilted | The vial is near the holder and not upright |
 | unseated | The place failed in another way |
 
-The drawn rack and holder are the shapes that collide. Each hole is open, so the vial has to enter through that opening. Sizes and friction values are marked sourced, borrowed, or assumed in [docs/RESEARCH.md](docs/RESEARCH.md).
+The drawn rack and holder are the shapes that collide. Each hole is open, so the vial has to enter through that opening. Sizes and friction values are marked sourced, borrowed, or assumed in [docs/RESEARCH.md](docs/RESEARCH.md). Decisions, experiments, and notes are in [docs/RESEARCH_LOG.md](docs/RESEARCH_LOG.md).
 
 The same pick and place is planned later on a real SO-101, with the same vial, rack, and holder. The simulated labels are the comparison for those real attempts.
 
