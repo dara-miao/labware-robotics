@@ -43,7 +43,7 @@ Every attempt is checked for an unstable step, penetration deeper than 1.5 mm, a
 
 ### How a result is scored
 
-Most settings were run once. The place batch was repeated for the matched-repeat, noise-floor, and negative-control checks. Pose noise used three seeds. Randomization used eight episodes. A count from one run is a result of that run. It is not a success rate.
+Most of the earlier settings were run once. The place batch was repeated for the matched-repeat, noise-floor, and negative-control checks. Pose noise used three seeds. Randomization used eight episodes. The later insertion sets use 20, 30, or 60 trials, with a Wilson 95% interval on the seated count. A count from one run is a result of that run. It is not a success rate.
 
 ## Experiment 1. Nominal pick
 
@@ -395,6 +395,146 @@ Contact in a manipulation simulator can disagree with the real arm even when the
 
 **Limit.** No real SO-101 attempt has been compared yet.
 
+## Experiment 19. Cube slide and drag
+
+**Question.** Does the default contact solver keep a sliding cube on its heading, and does a smaller timestep bring a dragged cube closer to a fine-timestep path?
+
+**Held fixed.** A 1 kg cube, 0.2 m on a side, friction 0.4, on a plane with the same friction. The bench timestep is 2 ms. The integrator is implicitfast.
+
+**Changed.** Slide heading 0°, 15°, 30°, and 45°, with the pyramidal cone and with the elliptic cone. Drag force rising from 0 N to 20 N over 1 s, at timesteps 2 ms, 1 ms, and 0.5 ms, compared with a 0.1 ms reference.
+
+**Result.**
+
+| Cone | Start heading | Heading error | Travel | Bounce |
+| --- | --- | --- | --- | --- |
+| pyramidal | 0° | 0.00° | 126.7 mm | 0.450 mm |
+| pyramidal | 15° | +11.52° | 141.7 mm | 0.241 mm |
+| pyramidal | 30° | +9.70° | 168.0 mm | 0.400 mm |
+| pyramidal | 45° | 0.00° | 179.3 mm | 0.292 mm |
+| elliptic | 0° | 0.00° | 126.6 mm | 0.477 mm |
+| elliptic | 15° | +0.10° | 129.6 mm | 0.298 mm |
+| elliptic | 30° | +0.13° | 128.4 mm | 0.348 mm |
+| elliptic | 45° | 0.00° | 126.6 mm | 0.365 mm |
+
+The drag reference ends at x = 1.7365 m. The consistency error is 0.003578 m·s at 2 ms, 0.001877 m·s at 1 ms, and 0.000775 m·s at 0.5 ms. The end x values are 1.7468 m, 1.7414 m, and 1.7393 m.
+
+**Reading.** On the default pyramidal cone, a diagonal slide does not keep its heading. A 15° start finishes 11.52° off. The elliptic cone keeps the same slides within 0.13°. The cube also leaves the plane by a few tenths of a millimetre. A smaller timestep reduces the drag error, and the 2 ms path is still 10 mm longer than the 0.1 ms path. This is a check of the solver the bench uses. It is a separate scene from the vial pick.
+
+The slide and the drag follow the contact checks in [Le Lidec et al., 2024](https://arxiv.org/abs/2304.06372).
+
+**Limit.** One cube, one friction, one speed. The vial pick was not rerun on this plane.
+
+## Experiment 20. Twenty centered repeats
+
+**Question.** Does the centered pick stay seated when the same run is repeated 20 times?
+
+**Held fixed.** The default scene, the centered grasp, and the centered place.
+
+**Changed.** Nothing. The same pick was run 20 times.
+
+**Result.** All 20 runs seated. The vial pose after release did not change. The peak vial force stayed 0.880 N. The deepest contact stayed 0.87 mm.
+
+**Reading.** On this simulator, the centered pick is repeatable to the recorded pose. A later change can be compared with that baseline. This repeat is a simulator check. The real-arm comparison is still open.
+
+The 20-repeat count follows the repeat design in [Collins, Howard, and Leitner, 2019](https://arxiv.org/abs/1811.01484).
+
+**Limit.** Twenty repeats of one centered pick. There is no real SO-101 pose to compare.
+
+## Experiment 21. Gaussian place error
+
+**Question.** How often does the vial seat when only the place target is shifted by a Gaussian error of 1 mm or 2 mm?
+
+**Held fixed.** The default scene and the scripted pick. The grasp target stayed centered. Seed 7.
+
+**Changed.** Place-target error with σ = 1 mm, then σ = 2 mm. Each size used 60 trials.
+
+**Result.**
+
+| Place error | Seated | Trusted seats | Labels | Peak vial force | Wilson 95% |
+| --- | --- | --- | --- | --- | --- |
+| σ = 1 mm | 49 / 60 | 39 | 49 seated, 11 tilted | 0.823 N to 3.087 N | 0.701 to 0.894 |
+| σ = 2 mm | 18 / 60 | 13 | 18 seated, 37 tilted, 5 rim | 0.791 N to 3.080 N | 0.199 to 0.425 |
+
+Ten of the 1 mm seats and five of the 2 mm seats went deeper than 1.5 mm. The untrustworthy trials on these sets are penetration flags.
+
+**Reading.** A 1 mm place error still seats most trials. A 2 mm place error seats 18 of 60. The earlier pose-noise runs shifted the grasp and the place together, and those runs lost the vial on the lift. This set leaves the grasp centered, so the failure is at the place. A seated count is still higher than the trusted-seat count.
+
+The 60-trial Gaussian place error follows the insertion protocol in [Van Wyk et al., 2018](https://doi.org/10.1109/TRO.2018.2791591). The 30-trial floor used later follows the NIST assembly note that at least 30 trials are needed for a useful success count ([Kimble et al., 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7537423/)).
+
+**Limit.** One seed, place error only. The grasp stayed centered.
+
+## Experiment 22. Contact randomization during insertion
+
+**Question.** Does the 1 mm place-error seat survive when contact stiffness and friction change from trial to trial?
+
+**Held fixed.** Seed 11, σ = 1 mm place error, 30 trials. The grasp stayed centered.
+
+**Changed.** Contact time constant drawn from 0.01 s to 0.04 s. Vial friction drawn from 0.3 to 0.8. Holder friction drawn from 0.4 to 0.9.
+
+**Result.** 14 of 30 trials seated. The Wilson 95% interval is 0.302 to 0.639. The labels were 14 seated, 9 tilted, and 7 dropped. Seven of the seats stayed trustworthy. The untrustworthy trials were penetration flags.
+
+**Reading.** The same 1 mm place error that seated 49 of 60 on the default contact seats 14 of 30 when stiffness and friction change. Several of those failures drop the vial during the carry, so the contact draw can break the grasp as well as the place.
+
+The contact draw follows the MuJoCo insertion check in [Schempp et al., 2025](https://arxiv.org/abs/2503.07479). The ranges here stay near the scene defaults.
+
+**Limit.** Thirty trials, one seed, and a narrow contact range.
+
+## Experiment 23. Grasp close and lift
+
+**Question.** Which closed-gripper command lifts the vial, and what peak vial force does that close produce?
+
+**Held fixed.** The default scene and the scripted pick. Only the closed gripper command changed.
+
+**Changed.** Close commands 0.14, 0.13, 0.12, 0.115, 0.11, and 0.10 rad. A smaller command closes the jaw farther.
+
+**Result.**
+
+| Close command | Result | Lifted | Peak vial force | Trustworthy |
+| --- | --- | --- | --- | --- |
+| 0.14 rad | missed | no | 0.387 N | yes |
+| 0.13 rad | dropped | yes | 0.661 N | no |
+| 0.12 rad | seated | yes | 0.880 N | yes |
+| 0.115 rad | dropped | yes | 1.170 N | no |
+| 0.11 rad | slipped | no | 3.636 N | no |
+| 0.10 rad | slipped | no | 1.891 N | no |
+
+The 0.13 rad and 0.115 rad drops, and both slips, went deeper than 1.5 mm.
+
+**Reading.** Only the 0.12 rad close seats. A looser 0.14 rad close never takes the vial. A looser 0.13 rad close lifts, then drops in the carry. A tighter close raises the peak force and still loses the vial. The grasp window on this scene is the default close.
+
+The lift-and-slip check follows the grasp-force comparison in [Kolbert, Chavan-Dafle, and Rodriguez, 2017](https://arxiv.org/abs/1702.07252).
+
+**Limit.** Six close commands, one pick each.
+
+## Experiment 24. Held search after a missed place
+
+**Question.** If the first place misses, can a 2.5 mm search while the vial is still held seat it before release?
+
+**Held fixed.** The default scene. The first place used a fixed offset. The search stayed at the place height and moved on a 2.5 mm grid around the holder centre, for at most two rings.
+
+**Changed.** Place offsets of 1 mm, 2 mm, 3 mm, and 6 mm in x and y.
+
+**Result.**
+
+| Place offset | First result | Held and inserted | After search | Attempts | Trustworthy |
+| --- | --- | --- | --- | --- | --- |
+| +1 mm x | tilted | no | tilted | 3 | no |
+| +1 mm y | seated | yes | seated | 1 | yes |
+| +2 mm x | seated | no | seated | 5 | no |
+| +2 mm y | seated | yes | seated | 1 | yes |
+| +3 mm x | tilted | no | tilted | 3 | no |
+| +3 mm y | rim | no | seated | 5 | no |
+| +6 mm x | rim | no | rim | 2 | no |
+| +6 mm y | rim | no | tilted | 7 | no |
+
+The recovered +2 mm x seat reached 3.79 mm. The recovered +3 mm y seat reached 3.73 mm. The failed searches reached 1.75 mm to 5.93 mm.
+
+**Reading.** The +1 mm y and +2 mm y places are already inserted while held, so the search does not start. The search seats the +2 mm x place and the +3 mm y rim. Both of those seats press more than 1.5 mm. The +1 mm x tilt, the +3 mm x tilt, and both 6 mm misses stay unseated. A search can recover some rim misses on this scene. It does not make those seats clean contacts.
+
+The held search, the 2.5 mm spacing, and the rule that success means inserted before release follow the vial-insertion search in [Butterworth et al., 2023](https://arxiv.org/abs/2307.00671).
+
+**Limit.** Eight fixed offsets, one search path. The search slides at the place height. It does not use a force stop.
+
 ## What these runs support
 
 - The centered simulated pick seats, and that contact stays within 0.87 mm. The peak vial force on that run is 0.88 N.
@@ -406,10 +546,16 @@ Contact in a manipulation simulator can disagree with the real arm even when the
 - A better seat count is not enough. The lead-in seats and the recovered seats still press more than 1.5 mm.
 - The scripted pick does not stay seated when mass, friction, delay, and pose are drawn together.
 - On the current place batch, the force and energy checks stay quiet. The untrustworthy labels on that batch are deep penetrations.
+- On the default pyramidal cone, a 15° cube slide finishes 11.52° off heading. The elliptic cone keeps that slide within 0.10°.
+- Twenty centered repeats all seat, with the same pose, 0.880 N, and 0.87 mm.
+- A 1 mm Gaussian place error seats 49 of 60. A 2 mm error seats 18 of 60. Trusted seats are 39 and 13.
+- The same 1 mm place error seats 14 of 30 when contact stiffness and friction change.
+- Only the 0.12 rad close seats. A tighter or looser close loses the vial.
+- A 2.5 mm held search seats the +2 mm x place and the +3 mm y rim. Both recovered seats press more than 1.5 mm.
 
 ## Limits
 
-- Most settings were run once. The place batch was repeated for the matched-repeat, noise-floor, and negative-control checks. Pose noise used three seeds. Randomization used eight episodes.
+- Most of the earlier settings were run once. The place batch was repeated for the matched-repeat, noise-floor, and negative-control checks. Pose noise used three seeds. Randomization used eight episodes. The Gaussian place-error sets used 60 trials. The contact-randomization set used 30 trials. The centered repeat used 20 trials.
 - The 1.5 mm trust limit, the 20 N force limit, the 0.05 J/kg energy limit, the 4 mm hole window, and the 0.95 upright score are project rules. They are listed in [RESEARCH.md](RESEARCH.md).
 - The capsule and sphere walls leave gaps on the outer surface. Those two variants are a shape check, and they are not a closed cup in the same sense as the box walls.
 - No real SO-101 attempt has been compared yet.
@@ -422,4 +568,5 @@ To repeat the runs:
 .venv/bin/python scripts/run_sweep.py
 .venv/bin/python scripts/run_trials.py
 .venv/bin/python scripts/run_checks.py
+.venv/bin/python scripts/run_contact_checks.py
 ```

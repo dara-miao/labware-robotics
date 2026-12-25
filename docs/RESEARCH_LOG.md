@@ -68,6 +68,11 @@ Decisions, experiments, and notes for the labware simulation. Measured sizes and
 - One recovery seats the +3 mm y rim and the +6 mm x rim. Both recovered seats press more than 1.5 mm into the holder floor. The +3 mm x tilt drops during the retry.
 - Eight domain-randomized episodes seat one vial, drop four, and tip three.
 - Vial friction from 0.3 to 0.75 matches the recorded lift height. Friction 0.9 does not. A drop into the holder identifies the contact time constant as 0.02 s. The real SO-101 comparison is waiting for measured runs.
+- A cube slide on the default pyramidal cone turns a 15° heading by 11.52°. The elliptic cone keeps that slide within 0.10°. A 2 ms cube drag ends 10 mm farther than a 0.1 ms reference.
+- Twenty centered repeats all seat, with pose delta 0, peak vial force 0.880 N, and deepest contact 0.87 mm.
+- A Gaussian place error of 1 mm seats 49 of 60. A 2 mm error seats 18 of 60. Trusted seats are 39 and 13.
+- The same 1 mm place error seats 14 of 30 when contact stiffness and friction change.
+- Only the 0.12 rad close seats. A 2.5 mm held search seats the +2 mm x place and the +3 mm y rim. Both recovered seats press more than 1.5 mm.
 
 ### Separate runs
 

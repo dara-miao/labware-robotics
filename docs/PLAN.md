@@ -23,6 +23,7 @@ Repeat the same task on a real SO-101: same vial, rack, and holder, then compare
 9. Contact tuning, label stability, pose noise, a lead-in holder, recovery, domain randomization, and system identification. Done for the current scene.
 10. Contact guardrail for force, energy, and unstable steps. Matched repeats, a noise floor, a negative control, and a wall-shape check. Done for the current scene.
 11. Experiment write-up. Each experiment has its own question, held settings, result, reading, and limit. The README demo GIF opens the full video. Done.
+12. Contact slide, 20 repeats, Gaussian insertion trials, contact randomization, grasp-close lift, and a held 2.5 mm search. Done for the current scene.
 
 ## Left for later
 

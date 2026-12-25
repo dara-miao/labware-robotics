@@ -80,16 +80,23 @@ Each run uses the same scripted pick. One setting changes, and the seat check an
 | 16. System identification | Replay a lift and a drop | Lift height does not pick one vial friction. The drop matches a 0.02 s contact. |
 | 17. Privileged and sensor views | Exact pose versus a noisy pose | On the nominal seat, the two seat checks agree. |
 | 18. Sim to real | Real SO-101 attempts | Waiting for real runs. |
+| 19. Cube slide and drag | Heading, friction cone, and timestep | A 15° pyramidal slide finishes 11.52° off. The elliptic cone keeps that slide within 0.10°. |
+| 20. Twenty centered repeats | The same centered pick, 20 times | All 20 seat. Pose, force, and depth stay the same. |
+| 21. Gaussian place error | Place target shifted by σ = 1 mm or 2 mm, 60 trials | 49 of 60 seat at 1 mm. 18 of 60 seat at 2 mm. |
+| 22. Contact randomization | Stiffness and friction drawn over 30 insertions | 14 of 30 seat at 1 mm place error. |
+| 23. Grasp close and lift | Closed gripper from 0.14 rad to 0.10 rad | Only 0.12 rad seats. |
+| 24. Held search | 2.5 mm search after a missed place | The search seats the +2 mm x place and the +3 mm y rim. Both seats press more than 1.5 mm. |
 
-The method follows a few published checks. Contact results can change with the solver and the timestep, so those settings were varied on purpose ([Le Lidec et al., 2024](https://arxiv.org/abs/2304.06372)). A simulated contact can still disagree with a real arm, so the comparison stays open until the SO-101 runs exist ([Collins, Howard, and Leitner, 2019](https://arxiv.org/abs/1811.01484)). Randomizing mass, friction, delay, and pose is a robustness check here, after the one-at-a-time sweep had already shown which numbers move the seat ([Muratore et al., 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9038844/)).
+The later runs use published checks as the method, then record this scene. A cube slide and a cube drag check the contact solver ([Le Lidec et al., 2024](https://arxiv.org/abs/2304.06372)). Twenty repeats check whether the centered pick stays the same ([Collins, Howard, and Leitner, 2019](https://arxiv.org/abs/1811.01484)). A 60-trial Gaussian place error checks insertion under 1 mm and 2 mm uncertainty ([Van Wyk et al., 2018](https://doi.org/10.1109/TRO.2018.2791591)). A held 2.5 mm search checks whether a missed place can still be inserted before release ([Butterworth et al., 2023](https://arxiv.org/abs/2307.00671)). A simulated contact can still disagree with a real arm, so the comparison stays open until the SO-101 runs exist.
 
-The limits are small sample counts, assumed pass/fail cutoffs, and no real attempt yet. Most settings were run once. The place batch was repeated for the matched-repeat, noise-floor, and negative-control checks. Pose noise used three seeds. Randomization used eight episodes.
+The limits are assumed pass/fail cutoffs, and no real attempt yet. Most of the earlier settings were run once. The place batch was repeated for the matched-repeat, noise-floor, and negative-control checks. Pose noise used three seeds. Randomization used eight episodes. The Gaussian place-error sets used 60 trials. The contact-randomization set used 30 trials.
 
 To repeat the runs:
 
 ```bash
 .venv/bin/python scripts/run_experiments.py
 .venv/bin/python scripts/run_sweep.py
+.venv/bin/python scripts/run_contact_checks.py
 ```
 
 The real measurement list is in [docs/MEASUREMENT_SHEET.md](docs/MEASUREMENT_SHEET.md).
@@ -140,9 +147,10 @@ python3 -m venv .venv
 .venv/bin/python scripts/run_trials.py
 .venv/bin/python scripts/run_checks.py
 .venv/bin/python scripts/run_sweep.py
+.venv/bin/python scripts/run_contact_checks.py
 ```
 
-`run_pick.py` prints the nominal place. `run_trials.py` prints one line per offset, the label, and the deepest contact. `run_checks.py` measures the rack and holder openings and checks the nominal contacts. `run_sweep.py` repeats the pick while changing the grasp offset, the place offset, the vial friction, the closed gripper command, the vial diameter, and the holder hole.
+`run_pick.py` prints the nominal place. `run_trials.py` prints one line per offset, the label, and the deepest contact. `run_checks.py` measures the rack and holder openings and checks the nominal contacts. `run_sweep.py` repeats the pick while changing the grasp offset, the place offset, the vial friction, the closed gripper command, the vial diameter, and the holder hole. `run_contact_checks.py` runs the cube slide, the cube drag, the 20 centered repeats, the Gaussian insertion sets, the grasp-close lift, and the held search.
 
 To save a picture of the scene:
 
