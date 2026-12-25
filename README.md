@@ -71,12 +71,11 @@ GitHub can show the demo video on this page. The live inspector runs on the comp
 
 The viewer shows four panels. Contact says whether the deepest touch stays within 1.5 mm. The success check shows the hole, the upright pose, and the release. The label says which stage broke: grasp, lift, carry, place, release, or done. The sim-to-real panel uses that same seat check and waits for real runs.
 
-Clone the repository, enter that folder, and check out the inspector branch. These commands fail if they are run from the home folder.
+Clone the repository and enter that folder. These commands fail if they are run from the home folder.
 
 ```bash
 git clone https://github.com/dara-miao/labware-robotics.git
 cd labware-robotics
-git checkout cursor/sim-experiments-02b1
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
 .venv/bin/python scripts/inspect_app.py
