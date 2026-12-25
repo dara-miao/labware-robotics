@@ -89,7 +89,7 @@ On macOS, the MuJoCo window is:
 .venv/bin/mjpython scripts/view.py
 ```
 
-Keys: `1` contact, `2` success check, `3` failure label, `4` sim to real, `P` start pick-and-place, `F` lead-in holder, `N` 2 mm pose noise, `D` randomize and start pick-and-place, `R` reset. The browser inspector plays the pick-and-place, and it has light mode and dark mode.
+Keys: `1` contact, `2` success check, `3` failure label, `4` sim to real, `P` start pick-and-place, `F` lead-in holder, `N` 2 mm pose noise, `D` randomize and start pick-and-place, `R` reset. The browser inspector plays the pick-and-place. The sun and moon control in the top right switches light mode and dark mode.
 
 ## Experiments
 

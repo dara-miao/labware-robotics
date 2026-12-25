@@ -185,225 +185,258 @@ PAGE = """<!doctype html>
   <title>Vial bench inspector</title>
   <style>
     :root, html[data-theme="light"] {
-      --ink: #1b2a27;
-      --muted: #5d6f6a;
-      --line: #d5e0db;
-      --paper: #f3f6f4;
-      --card: #ffffff;
-      --teal: #1d5c52;
-      --teal-soft: #e5f1ed;
-      --pass: #1d5c52;
-      --fail: #9a3d32;
-      --warn: #8a5a12;
-      --warn-soft: #f6eedd;
-      --fail-soft: #f7e8e5;
-      --shadow: 0 10px 30px rgba(27, 42, 39, 0.08);
-      --glow: #e7f0ec;
-      --frame: #dfe7e3;
-      --button: #ffffff;
-      --meter: #e6eeea;
-      --row: #eef3f1;
-      --check: #f6faf8;
-      --hover: #b7c9c2;
+      --ink: #1d1f26;
+      --muted: #5c5e66;
+      --far: #9a9892;
+      --line: #d4d0c8;
+      --paper: #edeae6;
+      --card: #edeae6;
+      --brand: #ff5a1f;
+      --brand-ink: #1d1f26;
+      --alert: #b3261e;
+      --frame: #e4e0da;
+      --button: transparent;
+      --meter: #d4d0c8;
+      --wash: #1d1f260a;
     }
     html[data-theme="dark"] {
-      --ink: #e7eeea;
-      --muted: #9aada6;
-      --line: #31443e;
-      --paper: #121a18;
-      --card: #1a2421;
-      --teal: #7dcdc0;
-      --teal-soft: #1e3330;
-      --pass: #8fd9cc;
-      --fail: #f0a39a;
-      --warn: #e2c48a;
-      --warn-soft: #3a3120;
-      --fail-soft: #3a2422;
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
-      --glow: #1a2824;
-      --frame: #0f1614;
-      --button: #1a2421;
-      --meter: #24332f;
-      --row: #24332f;
-      --check: #1e2b27;
-      --hover: #4d675f;
+      --ink: #f5f3f0;
+      --muted: #b7b4ae;
+      --far: #7d7a74;
+      --line: #3b3d45;
+      --paper: #1d1f26;
+      --card: #1d1f26;
+      --brand: #ff5a1f;
+      --brand-ink: #1d1f26;
+      --alert: #ff8a7a;
+      --frame: #2a2c33;
+      --button: transparent;
+      --meter: #3b3d45;
+      --wash: #f5f3f00d;
     }
     * { box-sizing: border-box; }
+    html, body { max-width: 100%; }
     body {
       margin: 0;
       color: var(--ink);
-      background:
-        radial-gradient(1200px 500px at 10% -10%, var(--glow) 0%, transparent 55%),
-        var(--paper);
-      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      background: var(--paper);
+      font-family: "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      letter-spacing: -0.01em;
+      -webkit-font-smoothing: antialiased;
     }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 32px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .wordmark {
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    #theme-toggle {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #theme-toggle svg { width: 16px; height: 16px; display: block; }
     header {
       display: flex;
       justify-content: space-between;
       gap: 24px;
       align-items: flex-end;
-      padding: 20px 32px 14px;
+      padding: 28px 32px 24px;
     }
-    .eyebrow {
-      margin: 0 0 6px;
-      color: var(--teal);
-      font-size: 12px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
+    h1 {
+      margin: 0;
+      font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+      font-size: 40px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
     }
-    h1 { margin: 0; font-size: 28px; font-weight: 650; letter-spacing: -0.03em; }
-    .lede { margin: 8px 0 0; max-width: 46rem; color: var(--muted); line-height: 1.45; }
+    .lede { margin: 10px 0 0; max-width: 38rem; color: var(--muted); }
     .status {
       display: flex;
-      gap: 8px;
+      gap: 18px;
       flex-wrap: wrap;
       justify-content: flex-end;
-    }
-    .chip {
-      border: 1px solid var(--line);
-      background: var(--card);
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 13px;
       color: var(--muted);
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
     }
-    .chip strong { color: var(--ink); font-weight: 650; }
+    .status strong { color: var(--ink); font-weight: 500; }
     main {
       display: grid;
-      grid-template-columns: minmax(320px, 680px) minmax(320px, 1fr);
-      gap: 20px;
+      grid-template-columns: minmax(0, 680px) minmax(0, 1fr);
+      gap: 32px;
       align-items: start;
-      padding: 0 32px 32px;
+      padding: 0 32px 48px;
     }
+    .scene, .side, .panel { min-width: 0; }
     .scene, .panel {
       background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      box-shadow: var(--shadow);
+      border-top: 1px solid var(--line);
     }
-    .scene { padding: 16px; }
+    .scene { padding: 16px 0 0; }
     .frame-wrap {
       position: relative;
       overflow: hidden;
-      border-radius: 14px;
       background: var(--frame);
+      border: 1px solid var(--brand);
     }
+    .frame-wrap::before,
+    .frame-wrap::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border: 2px solid var(--brand);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .frame-wrap::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+    .frame-wrap::after { right: -1px; bottom: -1px; border-left: 0; border-top: 0; }
     img { display: block; width: 100%; height: auto; }
     .busy {
       display: none;
       position: absolute;
       left: 12px;
       bottom: 12px;
-      padding: 7px 12px;
-      border-radius: 999px;
-      background: rgba(18, 26, 24, 0.78);
-      color: #fff;
-      font-size: 13px;
-      letter-spacing: 0.02em;
+      padding: 6px 10px;
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
     }
     .busy.on { display: block; }
-    .toolbar, .toggles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .toolbar, .toggles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; max-width: 100%; }
     button {
-      border: 1px solid var(--line);
+      border: 1px solid var(--ink);
       background: var(--button);
       color: var(--ink);
-      border-radius: 999px;
-      padding: 9px 14px;
+      border-radius: 3px;
+      padding: 8px 14px;
       font: inherit;
-      font-size: 14px;
+      letter-spacing: inherit;
       cursor: pointer;
     }
-    button:hover { border-color: var(--hover); }
-    button:disabled { opacity: 0.55; cursor: wait; }
-    button.on, button.primary {
-      background: var(--teal);
-      border-color: var(--teal);
-      color: #fff;
+    button:hover { background: var(--wash); }
+    button:disabled { color: var(--muted); border-color: var(--far); cursor: wait; }
+    button.on {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--paper);
     }
-    html[data-theme="dark"] button.on,
-    html[data-theme="dark"] button.primary {
-      color: #10211d;
+    button.primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: var(--brand-ink);
     }
     .side {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 22px 28px;
       align-content: start;
       align-items: start;
     }
-    .panel { padding: 14px 16px 12px; }
+    .panel { padding: 14px 0 0; }
     .panel-head {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: baseline;
       gap: 12px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
-    h2 { margin: 0; font-size: 16px; font-weight: 650; }
-    .pill {
-      border-radius: 999px;
-      padding: 4px 10px;
+    h2 {
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
       font-size: 12px;
-      font-weight: 650;
-      letter-spacing: 0.02em;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
     }
-    .pill.pass { background: var(--teal-soft); color: var(--pass); }
-    .pill.fail { background: var(--fail-soft); color: var(--fail); }
-    .pill.wait { background: var(--warn-soft); color: var(--warn); }
+    .pill {
+      color: var(--muted);
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .pill.pass { color: var(--ink); }
+    .pill.fail { color: var(--alert); }
+    .pill.wait { color: var(--muted); }
     .meter {
-      height: 8px;
-      border-radius: 999px;
+      height: 3px;
       background: var(--meter);
       overflow: hidden;
-      margin: 8px 0 12px;
+      margin: 0 0 12px;
     }
-    .meter span { display: block; height: 100%; background: var(--teal); }
-    .meter.bad span { background: var(--fail); }
+    .meter span { display: block; height: 100%; background: var(--brand); }
+    .meter.bad span { background: var(--alert); }
     dl { margin: 0; display: grid; gap: 8px; }
     .row {
       display: flex;
       justify-content: space-between;
       gap: 12px;
       padding-bottom: 8px;
-      border-bottom: 1px solid var(--row);
+      border-bottom: 1px solid var(--line);
       font-size: 14px;
     }
     .row:last-child { border-bottom: 0; padding-bottom: 0; }
     dt { color: var(--muted); }
-    dd { margin: 0; font-weight: 600; text-align: right; }
-    .checks { display: grid; gap: 8px; }
+    dd { margin: 0; text-align: right; }
+    .checks { display: grid; gap: 0; }
     .check {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: var(--check);
+      padding: 8px 0;
+      border-bottom: 1px solid var(--line);
       font-size: 14px;
     }
-    .check b { font-weight: 650; }
-    .note { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
+    .check:last-child { border-bottom: 0; }
+    .check b { font-weight: 500; }
+    .note { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
     @media (max-width: 980px) {
-      header, main { padding-left: 16px; padding-right: 16px; }
+      .topbar, header, main { padding-left: 16px; padding-right: 16px; }
       header { flex-direction: column; align-items: flex-start; }
+      h1 { font-size: 32px; }
       .status { justify-content: flex-start; }
-      main { grid-template-columns: 1fr; }
-      .side { grid-template-columns: 1fr; }
+      main { grid-template-columns: minmax(0, 1fr); }
+      .side { grid-template-columns: minmax(0, 1fr); }
+      button { max-width: 100%; }
     }
   </style>
 </head>
 <body>
+  <div class="topbar">
+    <p class="wordmark">Labware bench</p>
+    <button type="button" id="theme-toggle" aria-label="Switch to dark mode"></button>
+  </div>
   <header>
     <div>
-      <p class="eyebrow">Labware bench</p>
       <h1>Vial bench inspector</h1>
       <p class="lede">Watch the pick-and-place, then read whether the seat is real contact, which check failed, and which stage broke.</p>
     </div>
     <div class="status">
-      <div class="chip">Holder <strong id="holder-mode">open cup</strong></div>
-      <div class="chip">Pose noise <strong id="noise-mode">off</strong></div>
-      <div class="chip">Last result <strong id="last-result">not run</strong></div>
-      <button type="button" id="theme-toggle">Dark mode</button>
+      <div>Holder <strong id="holder-mode">open cup</strong></div>
+      <div>Pose noise <strong id="noise-mode">off</strong></div>
+      <div>Last result <strong id="last-result">not run</strong></div>
     </div>
   </header>
   <main>
@@ -494,10 +527,15 @@ PAGE = """<!doctype html>
       });
     }
 
+    const sunIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.1" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.1 3.1l1.1 1.1M11.8 11.8l1.1 1.1M12.9 3.1l-1.1 1.1M4.2 11.8l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>';
+    const moonIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.6 2.2A5.8 5.8 0 1 0 13.8 11 4.6 4.6 0 0 1 10.6 2.2Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+
     function applyTheme(theme) {
       document.documentElement.dataset.theme = theme;
       localStorage.setItem('vial-bench-theme', theme);
-      document.getElementById('theme-toggle').textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
+      const button = document.getElementById('theme-toggle');
+      button.innerHTML = theme === 'dark' ? moonIcon : sunIcon;
+      button.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
     }
 
     function paint(state) {
