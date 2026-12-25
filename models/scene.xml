@@ -1,0 +1,89 @@
+<mujoco model="vial_bench">
+  <!--
+    Milestone 1 bench scene.
+    SO-101 follower from TheRobotStudio/SO-ARM100, new calibration.
+    Labware sizes are recorded in docs/RESEARCH.md.
+  -->
+  <include file="so101/so101_new_calib.xml"/>
+
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"/>
+
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.35 0.35 0.35" specular="0 0 0"/>
+    <rgba haze="0.15 0.18 0.2 1"/>
+    <global azimuth="140" elevation="-25" offwidth="1280" offheight="960"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.72 0.76 0.8" rgb2="0.35 0.4 0.45" width="512" height="3072"/>
+    <texture type="2d" name="bench" builtin="checker" mark="edge" rgb1="0.78 0.76 0.72" rgb2="0.7 0.68 0.64" markrgb="0.55 0.53 0.5" width="300" height="300"/>
+    <material name="bench" texture="bench" texuniform="true" texrepeat="4 4" reflectance="0.05"/>
+    <material name="rack" rgba="0.25 0.28 0.32 1"/>
+    <material name="holder" rgba="0.35 0.38 0.42 1"/>
+    <material name="glass" rgba="0.75 0.86 0.9 0.45"/>
+    <material name="cap" rgba="0.12 0.12 0.12 1"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0.2 -0.3 0.8" dir="0 0.3 -1" directional="true"/>
+    <light pos="0.1 0.4 0.6" dir="0 -0.2 -1" directional="false"/>
+    <geom name="bench" type="plane" size="0.6 0.6 0.05" material="bench"/>
+
+    <!--
+      Rack: one well. The vial stands in the well so it can be grasped later.
+      Well radius 8.5 mm and depth 12 mm are assumed.
+      Collision is a floor plus a ring of boxes, so the hole stays a hole.
+    -->
+    <body name="rack" pos="0.22 0.055 0">
+      <geom name="rack_floor" type="cylinder" size="0.0085 0.002" pos="0 0 0.002" material="rack" friction="0.8 0.005 0.0001"/>
+      <geom name="rack_wall_0" type="box" size="0.004 0.0034 0.006" pos="0.0125 0 0.008" material="rack"/>
+      <geom name="rack_wall_1" type="box" size="0.004 0.0034 0.006" pos="0.00884 0.00884 0.008" quat="0.9239 0 0 0.3827" material="rack"/>
+      <geom name="rack_wall_2" type="box" size="0.004 0.0034 0.006" pos="0 0.0125 0.008" quat="0.7071 0 0 0.7071" material="rack"/>
+      <geom name="rack_wall_3" type="box" size="0.004 0.0034 0.006" pos="-0.00884 0.00884 0.008" quat="0.3827 0 0 0.9239" material="rack"/>
+      <geom name="rack_wall_4" type="box" size="0.004 0.0034 0.006" pos="-0.0125 0 0.008" material="rack"/>
+      <geom name="rack_wall_5" type="box" size="0.004 0.0034 0.006" pos="-0.00884 -0.00884 0.008" quat="0.9239 0 0 0.3827" material="rack"/>
+      <geom name="rack_wall_6" type="box" size="0.004 0.0034 0.006" pos="0 -0.0125 0.008" quat="0.7071 0 0 0.7071" material="rack"/>
+      <geom name="rack_wall_7" type="box" size="0.004 0.0034 0.006" pos="0.00884 -0.00884 0.008" quat="0.3827 0 0 0.9239" material="rack"/>
+      <!-- Visual block around the well. No collision: the ring above is the contact surface. -->
+      <geom name="rack_visual" type="box" size="0.028 0.022 0.006" pos="0 0 0.006" material="rack" contype="0" conaffinity="0" group="2"/>
+    </body>
+
+    <!--
+      Holder: the place the vial has to sit.
+      Hole radius 8.25 mm, wall height 22 mm, floor thickness 3 mm. All assumed.
+    -->
+    <body name="holder" pos="0.22 -0.055 0">
+      <geom name="holder_floor" type="cylinder" size="0.00825 0.0015" pos="0 0 0.0015" material="holder" friction="0.8 0.005 0.0001"/>
+      <geom name="holder_wall_0" type="box" size="0.0045 0.0031 0.011" pos="0.01275 0 0.014" material="holder"/>
+      <geom name="holder_wall_1" type="box" size="0.0045 0.0031 0.011" pos="0.00902 0.00902 0.014" quat="0.9239 0 0 0.3827" material="holder"/>
+      <geom name="holder_wall_2" type="box" size="0.0045 0.0031 0.011" pos="0 0.01275 0.014" quat="0.7071 0 0 0.7071" material="holder"/>
+      <geom name="holder_wall_3" type="box" size="0.0045 0.0031 0.011" pos="-0.00902 0.00902 0.014" quat="0.3827 0 0 0.9239" material="holder"/>
+      <geom name="holder_wall_4" type="box" size="0.0045 0.0031 0.011" pos="-0.01275 0 0.014" material="holder"/>
+      <geom name="holder_wall_5" type="box" size="0.0045 0.0031 0.011" pos="-0.00902 -0.00902 0.014" quat="0.9239 0 0 0.3827" material="holder"/>
+      <geom name="holder_wall_6" type="box" size="0.0045 0.0031 0.011" pos="0 -0.01275 0.014" quat="0.7071 0 0 0.7071" material="holder"/>
+      <geom name="holder_wall_7" type="box" size="0.0045 0.0031 0.011" pos="0.00902 -0.00902 0.014" quat="0.3827 0 0 0.9239" material="holder"/>
+      <geom name="holder_visual" type="cylinder" size="0.018 0.0125" pos="0 0 0.0125" material="holder" contype="0" conaffinity="0" group="2"/>
+    </body>
+
+    <!--
+      4 mL vial, 15 mm OD, 45 mm capped height.
+      Body and cap are separate collision cylinders. Cap OD 16 mm, height 10 mm.
+      Mass 12 g is assumed.
+    -->
+    <body name="vial" pos="0.22 0.055 0.005">
+      <freejoint name="vial_free"/>
+      <inertial pos="0 0 0.02" mass="0.012" diaginertia="2.2e-6 2.2e-6 3.4e-7"/>
+      <geom name="vial_body" type="cylinder" size="0.0075 0.0175" pos="0 0 0.0175" material="glass" friction="0.6 0.005 0.0001" condim="4"/>
+      <geom name="vial_cap" type="cylinder" size="0.008 0.005" pos="0 0 0.040" material="cap" friction="0.7 0.005 0.0001" condim="4"/>
+      <site name="vial_bottom" pos="0 0 0" size="0.002"/>
+      <site name="vial_top" pos="0 0 0.045" size="0.002"/>
+    </body>
+
+    <camera name="bench" pos="0.48 -0.32 0.28" xyaxes="0.7 0.7 0 -0.25 0.25 0.94"/>
+    <camera name="top" pos="0.18 0 0.55" xyaxes="1 0 0 0 1 0"/>
+  </worldbody>
+
+  <keyframe>
+    <key name="rest" qpos="-0.0871 -1.2238 0.6210 -0.7326 0.3498 0.4000 0.22 0.055 0.005 1 0 0 0"/>
+  </keyframe>
+</mujoco>

@@ -1,0 +1,25 @@
+# Plan
+
+## Scope now
+
+Build the simulation first.
+
+The scene is an SO-101 at a bench. The task is to pick a capped vial from a rack and seat it in a holder. Seated means the vial is in the hole, upright, and still there after release.
+
+## Later
+
+Repeat the same task on a real SO-101: same vial, rack, and holder, then compare the real failures with the simulated ones.
+
+## Milestones
+
+1. Bench scene: arm, rack, capped vial, holder.
+2. Scripted pick and place. Success means the vial is seated and stays seated.
+3. Trial harness with outcome labels.
+4. Guardrail for contacts the arm could not have produced.
+5. Collision-geometry check on the vial, rack, and holder.
+6. Sweep of assumed numbers: friction, grasp offset, vial diameter, holder clearance.
+7. README with the result.
+
+## Left for later
+
+Liquid, powder, pipetting, uncapping, a trained policy, and the real SO-101 runs.
