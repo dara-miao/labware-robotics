@@ -42,18 +42,18 @@
     -->
     <body name="rack" pos="0.22 0.055 0">
       <geom name="rack_floor" type="cylinder" size="0.0085 0.002" pos="0 0 0.002" material="rack" friction="0.8 0.005 0.0001"/>
-      <geom name="rack_wall_0" type="box" size="0.00300 0.00262 0.006" pos="0.01150 0.00000 0.008" quat="1.00000 0 0 0.00000" material="rack" friction="0.8 0.005 0.0001"/>
-      <geom name="rack_wall_1" type="box" size="0.00300 0.00262 0.006" pos="0.00996 0.00575 0.008" quat="0.96593 0 0 0.25882" material="rack" friction="0.8 0.005 0.0001"/>
-      <geom name="rack_wall_2" type="box" size="0.00300 0.00262 0.006" pos="0.00575 0.00996 0.008" quat="0.86603 0 0 0.50000" material="rack" friction="0.8 0.005 0.0001"/>
-      <geom name="rack_wall_3" type="box" size="0.00300 0.00262 0.006" pos="0.00000 0.01150 0.008" quat="0.70711 0 0 0.70711" material="rack" friction="0.8 0.005 0.0001"/>
-      <geom name="rack_wall_4" type="box" size="0.00300 0.00262 0.006" pos="-0.00575 0.00996 0.008" quat="0.50000 0 0 0.86603" material="rack" friction="0.8 0.005 0.0001"/>
-      <geom name="rack_wall_5" type="box" size="0.00300 0.00262 0.006" pos="-0.00996 0.00575 0.008" quat="0.25882 0 0 0.96593" material="rack" friction="0.8 0.005 0.0001"/>
-      <geom name="rack_wall_6" type="box" size="0.00300 0.00262 0.006" pos="-0.01150 0.00000 0.008" quat="0.00000 0 0 1.00000" material="rack" friction="0.8 0.005 0.0001"/>
-      <geom name="rack_wall_7" type="box" size="0.00300 0.00262 0.006" pos="-0.00996 -0.00575 0.008" quat="-0.25882 0 0 0.96593" material="rack" friction="0.8 0.005 0.0001"/>
-      <geom name="rack_wall_8" type="box" size="0.00300 0.00262 0.006" pos="-0.00575 -0.00996 0.008" quat="-0.50000 0 0 0.86603" material="rack" friction="0.8 0.005 0.0001"/>
-      <geom name="rack_wall_9" type="box" size="0.00300 0.00262 0.006" pos="-0.00000 -0.01150 0.008" quat="-0.70711 0 0 0.70711" material="rack" friction="0.8 0.005 0.0001"/>
-      <geom name="rack_wall_10" type="box" size="0.00300 0.00262 0.006" pos="0.00575 -0.00996 0.008" quat="-0.86603 0 0 0.50000" material="rack" friction="0.8 0.005 0.0001"/>
-      <geom name="rack_wall_11" type="box" size="0.00300 0.00262 0.006" pos="0.00996 -0.00575 0.008" quat="-0.96593 0 0 0.25882" material="rack" friction="0.8 0.005 0.0001"/>
+      <geom name="rack_wall_0" type="box" size="0.00300 0.00420 0.006" pos="0.01150 0.00000 0.008" quat="1.00000 0 0 0.00000" material="rack" friction="0.8 0.005 0.0001"/>
+      <geom name="rack_wall_1" type="box" size="0.00300 0.00420 0.006" pos="0.00996 0.00575 0.008" quat="0.96593 0 0 0.25882" material="rack" friction="0.8 0.005 0.0001"/>
+      <geom name="rack_wall_2" type="box" size="0.00300 0.00420 0.006" pos="0.00575 0.00996 0.008" quat="0.86603 0 0 0.50000" material="rack" friction="0.8 0.005 0.0001"/>
+      <geom name="rack_wall_3" type="box" size="0.00300 0.00420 0.006" pos="0.00000 0.01150 0.008" quat="0.70711 0 0 0.70711" material="rack" friction="0.8 0.005 0.0001"/>
+      <geom name="rack_wall_4" type="box" size="0.00300 0.00420 0.006" pos="-0.00575 0.00996 0.008" quat="0.50000 0 0 0.86603" material="rack" friction="0.8 0.005 0.0001"/>
+      <geom name="rack_wall_5" type="box" size="0.00300 0.00420 0.006" pos="-0.00996 0.00575 0.008" quat="0.25882 0 0 0.96593" material="rack" friction="0.8 0.005 0.0001"/>
+      <geom name="rack_wall_6" type="box" size="0.00300 0.00420 0.006" pos="-0.01150 0.00000 0.008" quat="0.00000 0 0 1.00000" material="rack" friction="0.8 0.005 0.0001"/>
+      <geom name="rack_wall_7" type="box" size="0.00300 0.00420 0.006" pos="-0.00996 -0.00575 0.008" quat="-0.25882 0 0 0.96593" material="rack" friction="0.8 0.005 0.0001"/>
+      <geom name="rack_wall_8" type="box" size="0.00300 0.00420 0.006" pos="-0.00575 -0.00996 0.008" quat="-0.50000 0 0 0.86603" material="rack" friction="0.8 0.005 0.0001"/>
+      <geom name="rack_wall_9" type="box" size="0.00300 0.00420 0.006" pos="-0.00000 -0.01150 0.008" quat="-0.70711 0 0 0.70711" material="rack" friction="0.8 0.005 0.0001"/>
+      <geom name="rack_wall_10" type="box" size="0.00300 0.00420 0.006" pos="0.00575 -0.00996 0.008" quat="-0.86603 0 0 0.50000" material="rack" friction="0.8 0.005 0.0001"/>
+      <geom name="rack_wall_11" type="box" size="0.00300 0.00420 0.006" pos="0.00996 -0.00575 0.008" quat="-0.96593 0 0 0.25882" material="rack" friction="0.8 0.005 0.0001"/>
     </body>
 
     <!--
@@ -63,22 +63,22 @@
     -->
     <body name="holder" pos="0.22 -0.055 0">
       <geom name="holder_floor" type="cylinder" size="0.018 0.0015" pos="0 0 0.0015" material="holder" friction="0.8 0.005 0.0001"/>
-      <geom name="holder_wall_0" type="box" size="0.00300 0.00189 0.011" pos="0.01125 0.00000 0.014" quat="1.00000 0 0 0.00000" material="holder" friction="0.8 0.005 0.0001"/>
-      <geom name="holder_wall_1" type="box" size="0.00300 0.00189 0.011" pos="0.01039 0.00431 0.014" quat="0.98079 0 0 0.19509" material="holder" friction="0.8 0.005 0.0001"/>
-      <geom name="holder_wall_2" type="box" size="0.00300 0.00189 0.011" pos="0.00795 0.00795 0.014" quat="0.92388 0 0 0.38268" material="holder" friction="0.8 0.005 0.0001"/>
-      <geom name="holder_wall_3" type="box" size="0.00300 0.00189 0.011" pos="0.00431 0.01039 0.014" quat="0.83147 0 0 0.55557" material="holder" friction="0.8 0.005 0.0001"/>
-      <geom name="holder_wall_4" type="box" size="0.00300 0.00189 0.011" pos="0.00000 0.01125 0.014" quat="0.70711 0 0 0.70711" material="holder" friction="0.8 0.005 0.0001"/>
-      <geom name="holder_wall_5" type="box" size="0.00300 0.00189 0.011" pos="-0.00431 0.01039 0.014" quat="0.55557 0 0 0.83147" material="holder" friction="0.8 0.005 0.0001"/>
-      <geom name="holder_wall_6" type="box" size="0.00300 0.00189 0.011" pos="-0.00795 0.00795 0.014" quat="0.38268 0 0 0.92388" material="holder" friction="0.8 0.005 0.0001"/>
-      <geom name="holder_wall_7" type="box" size="0.00300 0.00189 0.011" pos="-0.01039 0.00431 0.014" quat="0.19509 0 0 0.98079" material="holder" friction="0.8 0.005 0.0001"/>
-      <geom name="holder_wall_8" type="box" size="0.00300 0.00189 0.011" pos="-0.01125 0.00000 0.014" quat="0.00000 0 0 1.00000" material="holder" friction="0.8 0.005 0.0001"/>
-      <geom name="holder_wall_9" type="box" size="0.00300 0.00189 0.011" pos="-0.01039 -0.00431 0.014" quat="-0.19509 0 0 0.98079" material="holder" friction="0.8 0.005 0.0001"/>
-      <geom name="holder_wall_10" type="box" size="0.00300 0.00189 0.011" pos="-0.00795 -0.00795 0.014" quat="-0.38268 0 0 0.92388" material="holder" friction="0.8 0.005 0.0001"/>
-      <geom name="holder_wall_11" type="box" size="0.00300 0.00189 0.011" pos="-0.00431 -0.01039 0.014" quat="-0.55557 0 0 0.83147" material="holder" friction="0.8 0.005 0.0001"/>
-      <geom name="holder_wall_12" type="box" size="0.00300 0.00189 0.011" pos="-0.00000 -0.01125 0.014" quat="-0.70711 0 0 0.70711" material="holder" friction="0.8 0.005 0.0001"/>
-      <geom name="holder_wall_13" type="box" size="0.00300 0.00189 0.011" pos="0.00431 -0.01039 0.014" quat="-0.83147 0 0 0.55557" material="holder" friction="0.8 0.005 0.0001"/>
-      <geom name="holder_wall_14" type="box" size="0.00300 0.00189 0.011" pos="0.00795 -0.00795 0.014" quat="-0.92388 0 0 0.38268" material="holder" friction="0.8 0.005 0.0001"/>
-      <geom name="holder_wall_15" type="box" size="0.00300 0.00189 0.011" pos="0.01039 -0.00431 0.014" quat="-0.98079 0 0 0.19509" material="holder" friction="0.8 0.005 0.0001"/>
+      <geom name="holder_wall_0" type="box" size="0.00300 0.00306 0.011" pos="0.01125 0.00000 0.014" quat="1.00000 0 0 0.00000" material="holder" friction="0.8 0.005 0.0001"/>
+      <geom name="holder_wall_1" type="box" size="0.00300 0.00306 0.011" pos="0.01039 0.00431 0.014" quat="0.98079 0 0 0.19509" material="holder" friction="0.8 0.005 0.0001"/>
+      <geom name="holder_wall_2" type="box" size="0.00300 0.00306 0.011" pos="0.00795 0.00795 0.014" quat="0.92388 0 0 0.38268" material="holder" friction="0.8 0.005 0.0001"/>
+      <geom name="holder_wall_3" type="box" size="0.00300 0.00306 0.011" pos="0.00431 0.01039 0.014" quat="0.83147 0 0 0.55557" material="holder" friction="0.8 0.005 0.0001"/>
+      <geom name="holder_wall_4" type="box" size="0.00300 0.00306 0.011" pos="0.00000 0.01125 0.014" quat="0.70711 0 0 0.70711" material="holder" friction="0.8 0.005 0.0001"/>
+      <geom name="holder_wall_5" type="box" size="0.00300 0.00306 0.011" pos="-0.00431 0.01039 0.014" quat="0.55557 0 0 0.83147" material="holder" friction="0.8 0.005 0.0001"/>
+      <geom name="holder_wall_6" type="box" size="0.00300 0.00306 0.011" pos="-0.00795 0.00795 0.014" quat="0.38268 0 0 0.92388" material="holder" friction="0.8 0.005 0.0001"/>
+      <geom name="holder_wall_7" type="box" size="0.00300 0.00306 0.011" pos="-0.01039 0.00431 0.014" quat="0.19509 0 0 0.98079" material="holder" friction="0.8 0.005 0.0001"/>
+      <geom name="holder_wall_8" type="box" size="0.00300 0.00306 0.011" pos="-0.01125 0.00000 0.014" quat="0.00000 0 0 1.00000" material="holder" friction="0.8 0.005 0.0001"/>
+      <geom name="holder_wall_9" type="box" size="0.00300 0.00306 0.011" pos="-0.01039 -0.00431 0.014" quat="-0.19509 0 0 0.98079" material="holder" friction="0.8 0.005 0.0001"/>
+      <geom name="holder_wall_10" type="box" size="0.00300 0.00306 0.011" pos="-0.00795 -0.00795 0.014" quat="-0.38268 0 0 0.92388" material="holder" friction="0.8 0.005 0.0001"/>
+      <geom name="holder_wall_11" type="box" size="0.00300 0.00306 0.011" pos="-0.00431 -0.01039 0.014" quat="-0.55557 0 0 0.83147" material="holder" friction="0.8 0.005 0.0001"/>
+      <geom name="holder_wall_12" type="box" size="0.00300 0.00306 0.011" pos="-0.00000 -0.01125 0.014" quat="-0.70711 0 0 0.70711" material="holder" friction="0.8 0.005 0.0001"/>
+      <geom name="holder_wall_13" type="box" size="0.00300 0.00306 0.011" pos="0.00431 -0.01039 0.014" quat="-0.83147 0 0 0.55557" material="holder" friction="0.8 0.005 0.0001"/>
+      <geom name="holder_wall_14" type="box" size="0.00300 0.00306 0.011" pos="0.00795 -0.00795 0.014" quat="-0.92388 0 0 0.38268" material="holder" friction="0.8 0.005 0.0001"/>
+      <geom name="holder_wall_15" type="box" size="0.00300 0.00306 0.011" pos="0.01039 -0.00431 0.014" quat="-0.98079 0 0 0.19509" material="holder" friction="0.8 0.005 0.0001"/>
     </body>
 
     <!--
