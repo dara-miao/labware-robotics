@@ -30,13 +30,13 @@ Default batch, place offsets in millimetres:
 | --- | --- |
 | none | seated |
 | +3 mm in x | unseated |
-| −3 mm in x | dropped |
-| +3 mm in y | seated |
+| −3 mm in x | unseated |
+| +3 mm in y | unseated |
 | −3 mm in y | unseated |
 | +6 mm in x | rim |
 | +6 mm in y | rim |
 
-That batch ends with 2 seated, 2 rim, 2 unseated, and 1 dropped.
+That batch ends with 1 seated, 4 unseated, and 2 rim.
 
 A failed place can come from the grasp, the carry, or the contact between the vial and the holder. The later check is whether a miss is real contact, or a mistake in the collision shapes the simulator uses. Those shapes are simpler than the drawn meshes.
 
@@ -72,7 +72,7 @@ To open the viewer on macOS:
 
 - Arm: SO-101 follower from [TheRobotStudio/SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100), Apache 2.0, stored under `models/so101`.
 - Vial: 4 mL, 15 mm outer diameter, 45 mm capped height.
-- Rack and holder: each hole is a ring of boxes, so the opening stays open in the collision geometry.
+- Rack and holder: the drawn walls and floors are the collision shapes. Each hole is open, and the vial has to enter through that opening.
 - Grasp: the jaw meshes are drawn. Contact uses two small pads on the jaws. The raw jaw meshes slipped on the vial and sank into it.
 - Sizes, friction, and other numbers, each marked sourced, borrowed, or assumed: [docs/RESEARCH.md](docs/RESEARCH.md).
 
