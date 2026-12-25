@@ -1,6 +1,10 @@
 # Labware robotics
 
-MuJoCo simulation of an SO-101 arm moving a capped vial. The arm picks the vial out of a rack, carries it, and seats it in a holder.
+An SO-101 arm in MuJoCo picks a capped 4 mL vial out of a rack, carries it, and seats it in a holder.
+
+## Research question
+
+When the vial does not end seated, was that a real contact failure, or a mistake in the shapes the simulator uses for contact? Which uncertain numbers decide whether the vial seats?
 
 A place counts as seated only when all three are true:
 
@@ -8,11 +12,9 @@ A place counts as seated only when all three are true:
 - the vial is upright
 - the vial is still there after the gripper opens and the arm moves away
 
-## Current result
+## Why the result is labeled
 
-A scripted motion seats the vial when the place target is the holder centre. After release, the vial stays in the holder, upright.
-
-The same motion is then repeated with the place target shifted by a few millimetres. Each attempt gets one label:
+A failed place can come from the grasp, the carry, or the contact between the vial and the holder. One success flag does not say which of those happened. Each attempt is labeled from the motion and from the vial's state after release.
 
 | Label | Meaning |
 | --- | --- |
@@ -24,7 +26,15 @@ The same motion is then repeated with the place target shifted by a few millimet
 | tilted | The vial is near the holder and not upright |
 | unseated | The place failed in another way |
 
-Default batch, place offsets in millimetres:
+The drawn rack and holder are the shapes that collide. Each hole is open, so the vial has to enter through that opening. Sizes and friction values are marked sourced, borrowed, or assumed in [docs/RESEARCH.md](docs/RESEARCH.md).
+
+The same pick and place is planned later on a real SO-101, with the same vial, rack, and holder. The simulated labels are the comparison for those real attempts.
+
+## Current result
+
+A scripted motion seats the vial when the place target is the holder centre. After release, the vial stays in the holder, upright.
+
+The same motion is then repeated with the place target shifted by a few millimetres.
 
 | Place offset | Result |
 | --- | --- |
@@ -36,9 +46,16 @@ Default batch, place offsets in millimetres:
 | +6 mm in x | rim |
 | +6 mm in y | rim |
 
-That batch ends with 1 seated, 4 unseated, and 2 rim.
+That batch ends with 1 seated, 4 unseated, and 2 rim. The centered place works. A few millimetres of place error does not.
 
-A failed place can come from the grasp, the carry, or the contact between the vial and the holder. The later check is whether a miss is real contact, or a mistake in the collision shapes the simulator uses. Those shapes are simpler than the drawn meshes.
+## What comes next
+
+- Check for contacts the arm could not have produced.
+- Check the collision shapes of the vial, rack, and holder against the drawn scene.
+- Vary the assumed numbers: friction, grasp offset, vial diameter, and holder clearance.
+- Repeat the same task on a real SO-101 and compare the failures.
+
+Liquid, powder, pipetting, uncapping, and a trained policy are outside the current work.
 
 ## Run it
 
@@ -72,17 +89,11 @@ To open the viewer on macOS:
 
 - Arm: SO-101 follower from [TheRobotStudio/SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100), Apache 2.0, stored under `models/so101`.
 - Vial: 4 mL, 15 mm outer diameter, 45 mm capped height.
-- Rack and holder: the drawn walls and floors are the collision shapes. Each hole is open, and the vial has to enter through that opening.
+- Rack and holder: open wells. The drawn walls and floors collide.
+- Bench: a lab table against a plain wall. The contact surface is the table top.
 - Grasp: the jaw meshes are drawn. Contact uses two small pads on the jaws. The raw jaw meshes slipped on the vial and sank into it.
-- Sizes, friction, and other numbers, each marked sourced, borrowed, or assumed: [docs/RESEARCH.md](docs/RESEARCH.md).
 
 Code for the grasp, the scripted motion, and the trial labels is in `vial_bench/`. The scene file is `models/scene.xml`.
-
-## Scope
-
-This repository is the simulation of one rigid-vial move. The same pick and place is planned later on a real SO-101.
-
-Liquid, powder, pipetting, uncapping, and a trained policy are outside the current work.
 
 ## License
 
