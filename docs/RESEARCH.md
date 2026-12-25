@@ -38,6 +38,8 @@ Every size used in the scene is marked sourced, borrowed, or assumed.
 
 The holder hole is wider than the 15 mm vial body and close to the 16 mm cap. Whether the cap can enter the hole is part of the later seating check.
 
+The rack well and the holder cup are drawn with the same geoms that collide. A solid visual cylinder used to cover the holder hole, so the picture showed a closed tube while the contact hole was hidden. That cover is gone. The holder wall is 16 box segments, and the rack wall is 12.
+
 ## Grasp pads
 
 | Item | Value | Status |
