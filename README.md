@@ -60,7 +60,8 @@ A sweep of the assumed numbers shows a narrow grasp. A grasp offset of 0.5 mm sl
 
 ## What comes next
 
-- Reduce the deep bench contact on a tipped vial without changing the nominal seat.
+- Reduce the deep bench contact on a tipped vial without changing the nominal seat. A smaller timestep does not remove that contact, and a stiffer bench still leaves it deeper than 1.5 mm.
+- Keep the failed-place labels tied to the current wall shape. A 32-box wall keeps the centered seat and changes one label.
 - Repeat the same task on a real SO-101 and compare the failures.
 
 Liquid, powder, pipetting, uncapping, and a trained policy are outside the current work.
@@ -69,7 +70,7 @@ Liquid, powder, pipetting, uncapping, and a trained policy are outside the curre
 
 GitHub can show the demo video on this page. The live inspector runs on the computer that starts it. `http://127.0.0.1:8765` opens only in a browser on that same computer.
 
-The viewer shows four panels. Contact says whether the deepest touch stays within 1.5 mm. The success check shows the hole, the upright pose, and the release. The label says which stage broke: grasp, lift, carry, place, release, or done. The sim-to-real panel uses that same seat check and waits for real runs. Which of those numbers are sourced, borrowed, assumed, simulated, or sample values is listed in [docs/RESEARCH.md](docs/RESEARCH.md).
+The viewer shows four panels. Contact says whether the deepest touch stays within 1.5 mm, whether the peak vial force stays within 20 N, and whether the vial gains energy after release. The success check shows the hole, the upright pose, and the release. The label says which stage broke: grasp, lift, carry, place, release, or done. The sim-to-real panel uses that same seat check and waits for real runs. Which of those numbers are sourced, borrowed, assumed, simulated, or sample values is listed in [docs/RESEARCH.md](docs/RESEARCH.md).
 
 Clone the repository and enter that folder. These commands fail if they are run from the home folder.
 
@@ -93,13 +94,17 @@ Keys: `1` contact, `2` success check, `3` failure label, `4` sim to real, `P` st
 
 ## Experiments
 
-Each run uses the same scripted pick. One setting changes, and the seat check and the contact reading stay the same. A seat is kept as a clean result only when the deepest contact stays within 1.5 mm. The full tables, the limits, and the papers used to check the method are in [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md).
+Each run uses the same scripted pick. One setting changes, and the seat check and the contact reading stay the same. A seat is kept as a clean result only when the contact guardrail stays quiet. The full tables, the limits, and the papers used to check the method are in [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md).
 
 | Experiment | What changed | Finding |
 | --- | --- | --- |
-| Nominal pick | Nothing | The centered pick seats. The deepest contact is 0.87 mm, between the rack floor and the vial body. |
-| Place-offset batch | Place target shifted by 3 mm or 6 mm | 1 seated, 3 tilted, and 3 rim. A 3 mm place error does not seat. The tilted results sink 5 mm to 6 mm into the bench. |
+| Nominal pick | Nothing | The centered pick seats. The deepest contact is 0.87 mm, between the rack floor and the vial body. The peak vial force is 0.88 N. |
+| Place-offset batch | Place target shifted by 3 mm or 6 mm | 1 seated, 3 tilted, and 3 rim. A 3 mm place error does not seat. The tilted results sink 5 mm to 6 mm into the bench. Peak vial force stays between 0.88 N and 2.88 N. |
 | Collision check | The rack and holder openings | Holder 8.25 mm to 8.42 mm. Rack 8.51 mm to 8.81 mm. Both holes are open and the walls are closed. |
+| Matched repeats | The same seven place offsets, run twice | All seven labels stay the same. |
+| Noise floor | Vial start nudged by 0.001 mm | All seven labels stay the same. A 0.1 mm nudge drops the vial. |
+| Negative control | Recolor a drawn bottle that does not collide | All seven labels stay the same. |
+| Wall shape | Rebuild the rack and holder walls as more boxes, capsules, or spheres | The centered seat stays seated. One to three failed-place labels change. The scene keeps the current boxes. |
 | Assumed-number sweep | Grasp offset, place offset, friction, gripper close, vial diameter, holder hole | The grasp is narrow. A 0.5 mm grasp offset slips. Closing past 0.12 rad drops or slips the vial. A 7.60 mm holder hole tips the vial. A 14.0 mm vial slips. A 15.5 mm vial drops in the carry. |
 | Contact and solver | Timestep, solver iterations, contact stiffness, friction cone, no-slip iterations | The centered seat survives a smaller timestep and more iterations. Stiff contact, soft contact, an elliptic cone, and no-slip iterations change the result. |
 | Label stability | The seven place offsets, repeated at other timesteps | The seven labels stay the same. A 1 mm place offset in x tilts at the default timestep and seats at 0.5 ms. |
@@ -113,7 +118,7 @@ Each run uses the same scripted pick. One setting changes, and the seat check an
 
 The method follows a few published checks. Contact results can change with the solver and the timestep, so those settings were varied on purpose ([Le Lidec et al., 2024](https://arxiv.org/abs/2304.06372)). A simulated contact can still disagree with a real arm, so the comparison stays open until the SO-101 runs exist ([Collins, Howard, and Leitner, 2019](https://arxiv.org/abs/1811.01484)). Randomizing mass, friction, delay, and pose is a robustness check here, after the one-at-a-time sweep had already shown which numbers move the seat ([Muratore et al., 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9038844/)).
 
-The limits are small sample counts, assumed pass/fail cutoffs, and no real attempt yet. Most settings were run once. Pose noise used three seeds. Randomization used eight episodes.
+The limits are small sample counts, assumed pass/fail cutoffs, and no real attempt yet. Most settings were run once. The place batch was repeated for the matched-repeat, noise-floor, and negative-control checks. Pose noise used three seeds. Randomization used eight episodes. Failed-place labels can change when the wall shape changes.
 
 To repeat the runs:
 

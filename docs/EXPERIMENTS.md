@@ -1,6 +1,6 @@
 # Experiments
 
-These runs use the same scripted pick. A seat still means the vial is in the hole, upright, and still there after release. A contact is trustworthy when the deepest penetration stays within 1.5 mm, the vial stays above the bench, and the vial touches only the pads, the rack, and the holder.
+These runs use the same scripted pick. A seat still means the vial is in the hole, upright, and still there after release. A contact is trustworthy when the deepest penetration stays within 1.5 mm, the peak vial contact force stays within 20 N, the vial does not gain mechanical energy after the last pad contact, the vial stays above the bench, the step stays stable, and the vial touches only the pads, the rack, and the holder.
 
 The question behind the runs is whether a failed seat is a real contact result or a simulator contact mistake, and which uncertain numbers decide whether the vial seats.
 
@@ -13,11 +13,11 @@ Each experiment changes one thing, or one named set of things, and keeps the res
 - The seat check and the contact guardrail.
 - One change at a time, except the domain-randomization batch, which draws several numbers together.
 
-A seated label is kept only with the contact reading. A seat that sinks more than 1.5 mm is reported as seated and not trustworthy.
+A seated label is kept only with the contact reading. A seat that sinks more than 1.5 mm is reported as seated and not trustworthy. The 1.5 mm, 20 N, and 0.05 J/kg limits are project rules. They are listed in [RESEARCH.md](RESEARCH.md).
 
 ## Nominal pick
 
-The centered pick seats the vial. The three seat checks pass. The deepest contact is 0.87 mm, between the rack floor and the vial body. The vial touches only the pads, the rack, and the holder. Later failures are compared with this run.
+The centered pick seats the vial. The three seat checks pass. The deepest contact is 0.87 mm, between the rack floor and the vial body. The peak vial contact force is 0.88 N, between a pad and the vial body. After the last pad contact, the vial does not gain mechanical energy. The vial touches only the pads, the rack, and the holder. Later failures are compared with this run.
 
 ## Place-offset batch
 
@@ -35,9 +35,36 @@ The same motion is repeated with the place target shifted by 3 mm or 6 mm.
 
 The batch ends with 1 seated, 3 tilted, and 3 rim. The centered place works. A 3 mm place error does not. The three tilted results sink into the bench during the fall, so those labels are not clean contact results. The two 6 mm rim results stay within 0.87 mm.
 
+On this batch, the peak vial contact force stays between 0.88 N and 2.88 N. After the last pad contact, the energy gain stays at or below 0.00055 J/kg. None of these attempts trips the 20 N force limit or the 0.05 J/kg energy limit. The untrustworthy labels on this batch come from penetration deeper than 1.5 mm.
+
 ## Collision check
 
 The holder opening measures 8.25 mm to 8.42 mm. The rack opening measures 8.51 mm to 8.81 mm. Both walls are closed around the hole, and both holes are empty. These openings come from the assumed hole sizes in the model. They have not been measured on a printed rack or holder.
+
+## Matched repeats, noise floor, and negative control
+
+The same seven place offsets were run twice. All seven labels stayed the same: seated, tilted, tilted, rim, tilted, rim, rim. The simulator is repeatable on this batch.
+
+The vial start was then nudged by 0.001 mm in x. All seven labels stayed the same. That nudge is the noise floor for this batch. A 0.01 mm nudge, checked separately, changed the +3 mm y label from rim to tilted. A 0.1 mm nudge dropped every attempt. The grasp is narrower than a tenth of a millimetre of start error.
+
+A drawn bottle that does not collide was then recolored, and the same seven offsets were run again. All seven labels stayed the same. A change that cannot enter the contact does not move the result.
+
+## Wall shape
+
+The rack and holder walls were rebuilt with another collision shape, and the same seven place offsets were run again. The inner hole stayed open, and the vial still fitted, on every variant. The centered seat stayed seated on every variant.
+
+| Wall shape | Labels changed, of 7 | Labels | Inner wall closed at +1 mm and +3 mm |
+| --- | --- | --- | --- |
+| 16 holder boxes, 12 rack boxes | 0 | seated, tilted, tilted, rim, tilted, rim, rim | yes |
+| 32 holder boxes, 24 rack boxes | 1 | seated, tilted, tilted, tilted, tilted, rim, rim | yes |
+| 24 holder capsules, 20 rack capsules | 3 | seated, tilted, tilted, seated, tilted, tilted, tilted | yes |
+| 24 holder sphere rings, 20 rack sphere rings | 3 | seated, tilted, tilted, tilted, tilted, tilted, tilted | yes |
+
+The 32-box walls stay closed at the outer gap radii as well. The capsule and sphere walls stay closed 1 mm and 3 mm outside the opening, and they leave gaps at 5 mm outside the opening, where the outer surface is scalloped. Those two variants change the wall shape and the outer surface together.
+
+The centered seat survives the wall change. Several failed-place labels do not. The +3 mm y place is a rim on the current boxes and a tilt on the 32-box walls. The scene keeps the current boxes. A failed-place label from this batch is a result of this wall shape.
+
+A smaller timestep does not remove the tipped-vial bench contact. At 1 ms and 0.5 ms, the +3 mm x tilt still sinks about 6.4 mm into the bench. A stiffer bench contact reduces that depth and leaves it above 1.5 mm. With bench time constant 0.002 s, the +3 mm x tilt reaches 2.49 mm. The nominal seat stays seated through that bench change. The scene keeps the default contact.
 
 ## Assumed-number sweep
 
@@ -138,17 +165,21 @@ A simulated seat is not yet a real seat. Contact in a manipulation simulator can
 
 ## What these runs support
 
-- The centered simulated pick seats, and that contact stays within 0.87 mm.
-- The grasp is the narrow part of the motion. A 0.5 mm grasp offset, or 1 mm of target noise, loses the vial.
+- The centered simulated pick seats, and that contact stays within 0.87 mm. The peak vial force on that run is 0.88 N.
+- The grasp is the narrow part of the motion. A 0.5 mm grasp offset, or 1 mm of target noise, loses the vial. A 0.1 mm start nudge also drops the vial.
 - A 3 mm or 6 mm place offset does not seat in the default batch.
+- The seven place-offset labels stay the same on a repeat, on a 0.001 mm start nudge, and after a visual-only color change.
 - The 3 mm and 6 mm labels stay the same when the timestep or the solver iteration count changes. A 1 mm place offset in x does not.
+- The centered seat stays seated when the wall shape changes. Several failed-place labels change with the wall shape.
 - A better seat count is not enough. The lead-in seats and the recovered seats still press more than 1.5 mm.
 - The scripted pick does not stay seated when mass, friction, delay, and pose are drawn together.
+- On the current place batch, the force and energy checks stay quiet. The untrustworthy labels on that batch are deep penetrations.
 
 ## Limits
 
-- Most settings were run once. Pose noise used three seeds. Randomization used eight episodes.
-- The 1.5 mm trust limit, the 4 mm hole window, and the 0.95 upright score are project rules. They are listed in [RESEARCH.md](RESEARCH.md).
+- Most settings were run once. The place batch was repeated for the matched-repeat, noise-floor, and negative-control checks. Pose noise used three seeds. Randomization used eight episodes.
+- The 1.5 mm trust limit, the 20 N force limit, the 0.05 J/kg energy limit, the 4 mm hole window, and the 0.95 upright score are project rules. They are listed in [RESEARCH.md](RESEARCH.md).
+- The capsule and sphere walls leave gaps on the outer surface. Those two variants are a shape check, and they are not a closed cup in the same sense as the box walls.
 - No real SO-101 attempt has been compared yet.
 - The system-identification traces come from this simulator.
 
