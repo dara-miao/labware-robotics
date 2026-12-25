@@ -1,0 +1,16 @@
+[project]
+name = "labware-robotics"
+version = "0.1.0"
+description = "Robotics project for handling labware, starting with an SO-101 vial pick and place."
+requires-python = ">=3.10"
+dependencies = [
+  "mujoco>=3.2",
+  "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
