@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import math
+
 import mujoco
 import numpy as np
 
 from vial_bench import grasp
-from vial_bench.checks import guard_pick
+from vial_bench.checks import check_holder, guard_pick
 
 GRASP_OFFSETS = (
     (0.0, 0.0),
@@ -25,6 +27,8 @@ PLACE_OFFSETS = (
 )
 VIAL_FRICTIONS = (0.3, 0.6, 0.9)
 CLOSED_GRIPPERS = (0.12, 0.115, 0.11)
+HOLDER_HOLES = (0.0076, 0.0078, 0.0080, 0.00825, 0.0085, 0.0090)
+VIAL_DIAMETERS = (0.0140, 0.0145, 0.0150, 0.0155, 0.0160)
 
 
 def run_sweep(model: mujoco.MjModel) -> list[dict]:
@@ -43,7 +47,60 @@ def run_sweep(model: mujoco.MjModel) -> list[dict]:
         grasp.CLOSED_GRIPPER = close
         rows.append(_run(model, "closed_gripper", close))
     grasp.CLOSED_GRIPPER = base_close
+    rows.extend(_geometry_rows())
     return rows
+
+
+def _geometry_rows() -> list[dict]:
+    rows = []
+    for hole in HOLDER_HOLES:
+        model = _fresh_model()
+        _set_holder_hole(model, hole)
+        opening = check_holder(model)
+        row = _run(model, "holder_hole", hole)
+        row["opening_min_m"] = opening["opening_min_m"]
+        row["wall_closed"] = opening["wall_closed"]
+        rows.append(row)
+    for diameter in VIAL_DIAMETERS:
+        model = _fresh_model()
+        _set_vial_diameter(model, diameter)
+        rows.append(_run(model, "vial_diameter", diameter))
+    return rows
+
+
+def _fresh_model() -> mujoco.MjModel:
+    from pathlib import Path
+
+    scene = Path(__file__).resolve().parents[1] / "models" / "scene.xml"
+    return mujoco.MjModel.from_xml_path(str(scene))
+
+
+def _set_holder_hole(model: mujoco.MjModel, hole_radius: float) -> None:
+    """Move the holder wall so the opening matches hole_radius."""
+    count = 16
+    half_thick = 0.003
+    center_r = hole_radius + half_thick
+    outer_r = hole_radius + 2 * half_thick
+    half_tan = outer_r * math.tan(math.pi / count) + 0.00025
+    for index in range(count):
+        geom = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, f"holder_wall_{index}")
+        angle = 2 * math.pi * index / count
+        model.geom_pos[geom] = [
+            center_r * math.cos(angle),
+            center_r * math.sin(angle),
+            0.014,
+        ]
+        model.geom_size[geom] = [half_thick, half_tan, 0.011]
+        model.geom_quat[geom] = [math.cos(angle / 2), 0.0, 0.0, math.sin(angle / 2)]
+
+
+def _set_vial_diameter(model: mujoco.MjModel, diameter: float) -> None:
+    radius = diameter / 2
+    body = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "vial_body")
+    cap = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "vial_cap")
+    model.geom_size[body][0] = radius
+    if model.geom_size[cap][0] < radius:
+        model.geom_size[cap][0] = radius
 
 
 def _run(model, kind, value, grasp_offset=None, place_offset=None) -> dict:

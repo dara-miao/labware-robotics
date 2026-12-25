@@ -52,3 +52,7 @@ def test_sweep_records_a_label_for_each_assumed_number():
     assert nominal and nominal[0]["seated"]
     tight_close = [row for row in rows if row["kind"] == "closed_gripper" and row["value"] == 0.11]
     assert tight_close and not tight_close[0]["seated"]
+    narrow_hole = [row for row in rows if row["kind"] == "holder_hole" and row["value"] == 0.0076]
+    assert narrow_hole and not narrow_hole[0]["seated"]
+    wide_vial = [row for row in rows if row["kind"] == "vial_diameter" and row["value"] == 0.0155]
+    assert wide_vial and not wide_vial[0]["seated"]

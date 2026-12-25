@@ -118,8 +118,8 @@ def _check_opening(model, prefix, center, z, expected_radius) -> dict:
     radii = [_first_wall_radius(model, data, walls, center, deg, z) for deg in range(360)]
     opening = min(radii)
     gaps = {
-        radius: _wall_misses(model, data, walls, center, radius, z)
-        for radius in (0.009, 0.011, 0.013)
+        round(opening + extra, 5): _wall_misses(model, data, walls, center, opening + extra, z)
+        for extra in (0.001, 0.003, 0.005)
     }
     hole_clear = not any(
         _point_in_geom(model, data, geom_id, np.array([center[0], center[1], z]))
