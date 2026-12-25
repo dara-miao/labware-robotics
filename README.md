@@ -6,6 +6,14 @@ An SO-101 arm in MuJoCo picks a capped 4 mL vial out of a rack, carries it, and 
 
 The nominal pick. The vial starts in the rack and ends seated in the holder. Click for the full video.
 
+![The lab bench, from the room, wide, bench, and top cameras](docs/scene.gif)
+
+The sim environment. The same bench from the room, wide, bench, and top cameras.
+
+![The vial bench inspector playing the pick and showing the seated result](docs/inspector.gif)
+
+The inspector page. Play runs the pick, and the panels show the contact, the seat check, and the label.
+
 ## Research question
 
 When the vial does not end seated, was that a real contact failure, or a mistake in the shapes the simulator uses for contact? Which uncertain numbers decide whether the vial seats?
