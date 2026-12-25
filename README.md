@@ -2,6 +2,10 @@
 
 An SO-101 arm in MuJoCo picks a capped 4 mL vial out of a rack, carries it, and seats it in a holder.
 
+![The SO-101 picks the vial from the rack and seats it in the holder](docs/demo.gif)
+
+The [video](docs/demo.mp4) is the same nominal pick. The vial starts in the rack and ends seated in the holder.
+
 ## Research question
 
 When the vial does not end seated, was that a real contact failure, or a mistake in the shapes the simulator uses for contact? Which uncertain numbers decide whether the vial seats?
@@ -84,6 +88,14 @@ To save a picture of the scene:
 ```
 
 That script saves the bench, wide, room, and top views. It needs an OpenGL context. If the picture cannot be saved, the tests still check that the scene loads and the vial settles in the rack.
+
+To record the demo again:
+
+```bash
+.venv/bin/python scripts/record_demo.py
+ffmpeg -framerate 24 -i artifacts/demo_frames/frame_%04d.png -c:v libx264 -pix_fmt yuv420p -crf 20 -movflags +faststart docs/demo.mp4
+ffmpeg -framerate 24 -i artifacts/demo_frames/frame_%04d.png -vf "fps=12,scale=640:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=128[p];[s1][p]paletteuse=dither=bayer" docs/demo.gif
+```
 
 To open the viewer on macOS:
 

@@ -45,7 +45,7 @@ Decisions, experiments, and notes for the labware simulation. Measured sizes and
 
 - Holder hole radius 8.25 mm, rack well radius 8.5 mm, vial body diameter 15 mm, and cap diameter 16 mm are the current clearance numbers. The seated cap stays above the holder wall.
 - Rack and holder friction, vial mass, pad size, and the closed gripper command are assumed. They are listed in [RESEARCH.md](RESEARCH.md).
-- A recording of the finished simulation belongs on the README after the simulation is accepted. It is not on the page yet.
+- The README now shows the nominal pick. The vial starts in the rack and ends seated in the holder.
 
 ### Collision check and contact guardrail
 
