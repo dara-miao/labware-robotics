@@ -114,63 +114,310 @@ PAGE = """<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>Vial bench inspector</title>
   <style>
-    body { margin: 0; font-family: sans-serif; background: #f4f6f7; color: #1d2428; }
-    header { padding: 16px 20px; background: #ffffff; border-bottom: 1px solid #d7dee3; }
-    h1 { margin: 0 0 6px; font-size: 22px; }
-    main { display: grid; grid-template-columns: 680px 1fr; gap: 16px; padding: 16px; }
-    img { width: 640px; background: #ddd; border: 1px solid #cfd6db; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
-    button { border: 1px solid #b7c2c9; background: #fff; padding: 8px 10px; cursor: pointer; }
-    button.on { background: #1f4f46; color: #fff; border-color: #1f4f46; }
-    section { background: #fff; border: 1px solid #d7dee3; padding: 12px; margin-bottom: 10px; }
-    h2 { margin: 0 0 8px; font-size: 16px; }
-    pre { margin: 0; white-space: pre-wrap; font-size: 13px; }
+    :root {
+      --ink: #1b2a27;
+      --muted: #5d6f6a;
+      --line: #d5e0db;
+      --paper: #f3f6f4;
+      --card: #ffffff;
+      --teal: #1d5c52;
+      --teal-soft: #e5f1ed;
+      --pass: #1d5c52;
+      --fail: #9a3d32;
+      --warn: #8a5a12;
+      --warn-soft: #f6eedd;
+      --fail-soft: #f7e8e5;
+      --shadow: 0 10px 30px rgba(27, 42, 39, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 500px at 10% -10%, #e7f0ec 0%, transparent 55%),
+        var(--paper);
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: flex-end;
+      padding: 28px 32px 18px;
+    }
+    .eyebrow {
+      margin: 0 0 6px;
+      color: var(--teal);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: 30px; font-weight: 650; letter-spacing: -0.03em; }
+    .lede { margin: 8px 0 0; max-width: 46rem; color: var(--muted); line-height: 1.45; }
+    .status {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--card);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .chip strong { color: var(--ink); font-weight: 650; }
+    main {
+      display: grid;
+      grid-template-columns: minmax(320px, 680px) minmax(320px, 1fr);
+      gap: 20px;
+      padding: 0 32px 32px;
+    }
+    .scene, .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+    .scene { padding: 16px; }
+    .frame-wrap {
+      position: relative;
+      overflow: hidden;
+      border-radius: 14px;
+      background: #dfe7e3;
+    }
+    img { display: block; width: 100%; height: auto; }
+    .busy {
+      display: none;
+      position: absolute;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+      background: rgba(27, 42, 39, 0.42);
+      color: #fff;
+      font-size: 15px;
+      letter-spacing: 0.04em;
+    }
+    .busy.on { display: flex; }
+    .toolbar, .toggles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    button {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 9px 14px;
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button:hover { border-color: #b7c9c2; }
+    button:disabled { opacity: 0.55; cursor: wait; }
+    button.on, button.primary {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+    .side { display: grid; gap: 12px; align-content: start; }
+    .panel { padding: 16px 16px 14px; }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    h2 { margin: 0; font-size: 16px; font-weight: 650; }
+    .pill {
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 650;
+      letter-spacing: 0.02em;
+    }
+    .pill.pass { background: var(--teal-soft); color: var(--pass); }
+    .pill.fail { background: var(--fail-soft); color: var(--fail); }
+    .pill.wait { background: var(--warn-soft); color: var(--warn); }
+    .meter {
+      height: 8px;
+      border-radius: 999px;
+      background: #e6eeea;
+      overflow: hidden;
+      margin: 8px 0 12px;
+    }
+    .meter span { display: block; height: 100%; background: var(--teal); }
+    .meter.bad span { background: var(--fail); }
+    dl { margin: 0; display: grid; gap: 8px; }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #eef3f1;
+      font-size: 14px;
+    }
+    .row:last-child { border-bottom: 0; padding-bottom: 0; }
+    dt { color: var(--muted); }
+    dd { margin: 0; font-weight: 600; text-align: right; }
+    .checks { display: grid; gap: 8px; }
+    .check {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f6faf8;
+      font-size: 14px;
+    }
+    .check b { font-weight: 650; }
+    .note { margin: 10px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    @media (max-width: 980px) {
+      header, main { padding-left: 16px; padding-right: 16px; }
+      header { flex-direction: column; align-items: flex-start; }
+      .status { justify-content: flex-start; }
+      main { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
   <header>
-    <h1>Vial bench inspector</h1>
-    <div>Toggle contact trust, the success check, the failure stage, and the sim-to-real path.</div>
+    <div>
+      <p class="eyebrow">Labware bench</p>
+      <h1>Vial inspector</h1>
+      <p class="lede">Watch the pick, then read whether the seat is real contact, which check failed, and which stage broke.</p>
+    </div>
+    <div class="status">
+      <div class="chip">Holder <strong id="holder-mode">open cup</strong></div>
+      <div class="chip">Pose noise <strong id="noise-mode">off</strong></div>
+      <div class="chip">Last result <strong id="last-result">not run</strong></div>
+    </div>
   </header>
   <main>
-    <div>
-      <img id="frame" src="/frame.png" alt="Bench scene"/>
-      <div class="row">
+    <section class="scene">
+      <div class="frame-wrap">
+        <img id="frame" src="/frame.png" alt="Bench scene"/>
+        <div class="busy" id="busy">Running the pick</div>
+      </div>
+      <div class="toggles">
         <button data-toggle="contact">Contact</button>
         <button data-toggle="success">Success check</button>
         <button data-toggle="label">Failure label</button>
         <button data-toggle="sim2real">Sim to real</button>
       </div>
-      <div class="row">
-        <button data-action="pick">Run pick</button>
+      <div class="toolbar">
+        <button class="primary" data-action="pick">Run pick</button>
         <button data-action="fixture">Lead-in holder</button>
         <button data-action="noise">2 mm pose noise</button>
         <button data-action="randomize">Randomize and pick</button>
         <button data-action="reset">Reset</button>
       </div>
-    </div>
-    <div>
-      <section id="contact"><h2>Contact</h2><pre></pre></section>
-      <section id="success"><h2>Success check</h2><pre></pre></section>
-      <section id="label"><h2>Failure label</h2><pre></pre></section>
-      <section id="sim2real"><h2>Sim to real</h2><pre></pre></section>
+    </section>
+    <div class="side">
+      <section class="panel" id="contact">
+        <div class="panel-head"><h2>Contact</h2><span class="pill wait" id="contact-pill">waiting</span></div>
+        <div class="meter" id="contact-meter"><span></span></div>
+        <dl>
+          <div class="row"><dt>Deepest contact</dt><dd id="contact-depth">—</dd></div>
+          <div class="row"><dt>Contact pair</dt><dd id="contact-pair">—</dd></div>
+          <div class="row"><dt>Flags</dt><dd id="contact-flags">—</dd></div>
+        </dl>
+        <p class="note">A contact stays trustworthy when the deepest touch is within 1.5 mm, the vial stays above the bench, and the arm does not hit the vial with another part.</p>
+      </section>
+      <section class="panel" id="success">
+        <div class="panel-head"><h2>Success check</h2><span class="pill wait" id="success-pill">waiting</span></div>
+        <div class="checks">
+          <div class="check"><span>In the hole</span><b id="check-hole">—</b></div>
+          <div class="check"><span>Upright</span><b id="check-upright">—</b></div>
+          <div class="check"><span>Released</span><b id="check-released">—</b></div>
+        </div>
+        <p class="note">A seat needs all three. The vial has to stay in the holder after the gripper opens and the arm moves away.</p>
+      </section>
+      <section class="panel" id="label">
+        <div class="panel-head"><h2>Failure label</h2><span class="pill wait" id="label-pill">waiting</span></div>
+        <dl>
+          <div class="row"><dt>Label</dt><dd id="label-name">not run</dd></div>
+          <div class="row"><dt>Stage</dt><dd id="label-stage">—</dd></div>
+          <div class="row"><dt>Reason</dt><dd id="label-reason">—</dd></div>
+        </dl>
+        <p class="note">The stage says where the attempt broke: grasp, lift, carry, place, release, recover, or done.</p>
+      </section>
+      <section class="panel" id="sim2real">
+        <div class="panel-head"><h2>Sim to real</h2><span class="pill wait" id="sim-pill">waiting</span></div>
+        <dl>
+          <div class="row"><dt>Status</dt><dd id="sim-status">—</dd></div>
+          <div class="row"><dt>Same seat check</dt><dd id="sim-check">—</dd></div>
+          <div class="row"><dt>Sensor agrees</dt><dd id="sim-sensor">—</dd></div>
+          <div class="row"><dt>Real attempts</dt><dd id="sim-real">—</dd></div>
+        </dl>
+        <p class="note" id="sim-note">The real SO-101 comparison uses this same seat check.</p>
+      </section>
     </div>
   </main>
   <script>
+    const yesNo = value => value ? 'yes' : 'no';
+    const title = value => value ? value.replaceAll('_', ' ') : '—';
+
+    function setPill(id, kind, text) {
+      const pill = document.getElementById(id);
+      pill.className = 'pill ' + kind;
+      pill.textContent = text;
+    }
+
+    function depthMm(meters) {
+      return Math.abs(Number(meters) || 0) * 1000;
+    }
+
     async function refresh() {
       const state = await (await fetch('/state')).json();
       document.getElementById('frame').src = '/frame.png?t=' + Date.now();
+      document.getElementById('holder-mode').textContent = state.controls.lead_in ? 'lead-in' : 'open cup';
+      document.getElementById('noise-mode').textContent = state.controls.pose_noise_m ? '2 mm' : 'off';
+      document.getElementById('last-result').textContent = state.label.ran ? state.label.label : 'not run';
+
       for (const name of ['contact', 'success', 'label', 'sim2real']) {
-        const section = document.getElementById(name);
-        const visible = state[name].visible;
-        section.style.display = visible ? 'block' : 'none';
-        section.querySelector('pre').textContent = JSON.stringify(state[name], null, 2);
-        const button = document.querySelector('[data-toggle="' + name + '"]');
-        button.classList.toggle('on', visible);
+        document.getElementById(name).style.display = state[name].visible ? 'block' : 'none';
+        document.querySelector('[data-toggle="' + name + '"]').classList.toggle('on', state[name].visible);
       }
+      document.querySelector('[data-action="fixture"]').classList.toggle('on', state.controls.lead_in);
+      document.querySelector('[data-action="noise"]').classList.toggle('on', Boolean(state.controls.pose_noise_m));
+
+      const depth = depthMm(state.contact.deepest_penetration_m);
+      const pair = (state.contact.deepest_pair || []).filter(Boolean);
+      document.getElementById('contact-depth').textContent = depth.toFixed(2) + ' mm';
+      document.getElementById('contact-pair').textContent = pair.length ? pair.join(' / ') : 'none';
+      document.getElementById('contact-flags').textContent = state.contact.flags.length ? state.contact.flags.join(', ') : 'none';
+      const meter = document.getElementById('contact-meter');
+      meter.classList.toggle('bad', !state.contact.trustworthy);
+      meter.querySelector('span').style.width = Math.min(100, depth / 1.5 * 100) + '%';
+      setPill('contact-pill', state.contact.trustworthy ? 'pass' : 'fail', state.contact.trustworthy ? 'trustworthy' : 'check contact');
+
+      document.getElementById('check-hole').textContent = yesNo(state.success.in_hole);
+      document.getElementById('check-upright').textContent = yesNo(state.success.upright);
+      document.getElementById('check-released').textContent = yesNo(state.success.released);
+      setPill('success-pill', state.success.seated ? 'pass' : 'fail', state.success.seated ? 'seated' : 'not seated');
+
+      document.getElementById('label-name').textContent = state.label.ran ? state.label.label : 'not run';
+      document.getElementById('label-stage').textContent = state.label.ran ? state.label.stage : '—';
+      document.getElementById('label-reason').textContent = state.label.ran ? (state.label.reason || '—') : '—';
+      setPill(
+        'label-pill',
+        !state.label.ran ? 'wait' : (state.label.label === 'seated' ? 'pass' : 'fail'),
+        !state.label.ran ? 'waiting' : state.label.label
+      );
+
+      const sim = state.sim2real;
+      document.getElementById('sim-status').textContent = title(sim.status);
+      document.getElementById('sim-check').textContent = yesNo(sim.same_success_check);
+      document.getElementById('sim-sensor').textContent = yesNo(sim.observations.success_agrees);
+      document.getElementById('sim-real').textContent = String(sim.real_attempts);
+      document.getElementById('sim-note').textContent = sim.note || 'The real SO-101 comparison uses this same seat check.';
+      setPill('sim-pill', sim.real_attempts ? 'pass' : 'wait', sim.real_attempts ? 'compared' : 'waiting for real runs');
     }
+
     document.querySelectorAll('[data-toggle]').forEach(button => {
       button.onclick = async () => {
         await fetch('/toggle/' + button.dataset.toggle, {method: 'POST'});
@@ -179,10 +426,16 @@ PAGE = """<!doctype html>
     });
     document.querySelectorAll('[data-action]').forEach(button => {
       button.onclick = async () => {
-        button.disabled = true;
-        await fetch('/action/' + button.dataset.action, {method: 'POST'});
-        button.disabled = false;
-        refresh();
+        const busy = button.dataset.action === 'pick' || button.dataset.action === 'randomize';
+        document.querySelectorAll('button').forEach(item => item.disabled = true);
+        if (busy) document.getElementById('busy').classList.add('on');
+        try {
+          await fetch('/action/' + button.dataset.action, {method: 'POST'});
+          await refresh();
+        } finally {
+          document.getElementById('busy').classList.remove('on');
+          document.querySelectorAll('button').forEach(item => item.disabled = false);
+        }
       };
     });
     refresh();

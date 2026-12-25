@@ -95,27 +95,27 @@ class Inspector:
                 font,
                 mujoco.mjtGridPos.mjGRID_TOPLEFT,
                 "Contact",
-                f"{'trustworthy' if trustworthy else 'check contact'}\n"
-                f"deepest {deepest * 1000:.2f} mm\n"
-                f"{pair[0]} / {pair[1]}\n"
-                f"flags {flags or ['none']}",
+                f"{'Trustworthy' if trustworthy else 'Check contact'}\n"
+                f"Deepest {abs(deepest) * 1000:.2f} mm\n"
+                f"{pair[0] or 'none'} / {pair[1] or 'none'}\n"
+                f"{'No flags' if not flags else ', '.join(flags)}",
             ))
         if self.show_success:
             texts.append((
                 font,
                 mujoco.mjtGridPos.mjGRID_TOPRIGHT,
                 "Success check",
-                f"in hole: {success['in_hole']}\n"
-                f"upright: {success['upright']}\n"
-                f"released: {success['released']}\n"
-                f"seated: {success['seated']}",
+                f"In hole: {'yes' if success['in_hole'] else 'no'}\n"
+                f"Upright: {'yes' if success['upright'] else 'no'}\n"
+                f"Released: {'yes' if success['released'] else 'no'}\n"
+                f"Seated: {'yes' if success['seated'] else 'no'}",
             ))
         if self.show_label:
             texts.append((
                 font,
                 mujoco.mjtGridPos.mjGRID_BOTTOMLEFT,
                 "Failure label",
-                f"label: {label}\nstage: {stage}",
+                f"Label: {label}\nStage: {stage}",
             ))
         if self.show_sim2real:
             comparison = compare_sim_to_real(
@@ -141,7 +141,7 @@ class Inspector:
         return {
             "contact": {
                 "visible": self.show_contact,
-                "trustworthy": True if guard is None else guard["trustworthy"],
+                "trustworthy": (self.flags == []) if guard is None else guard["trustworthy"],
                 "deepest_penetration_m": self.deepest if guard is None else guard["deepest_penetration_m"],
                 "deepest_pair": list(self.deepest_pair if guard is None else guard["deepest_pair"]),
                 "flags": self.flags if guard is None else guard["flags"],
@@ -152,6 +152,7 @@ class Inspector:
             },
             "label": {
                 "visible": self.show_label,
+                "ran": guard is not None,
                 "label": None if guard is None else guard["label"],
                 "stage": None if guard is None else guard["stage"],
                 "reason": None if guard is None else guard["reason"],
