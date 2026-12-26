@@ -1,30 +1,26 @@
 # Plan
 
-## Scope now
+## Done: the simulation
 
-Build the simulation first.
+- **Scene:** an SO-101 at a lab bench, with a rack, a capped vial, and a holder whose drawn walls are the walls that collide.
+- **Pick:** a scripted pick and place that seats the vial from the nominal pose.
+- **Scoring:** an outcome label for every attempt, and a guardrail for contacts that cannot be trusted.
+- **Experiments:** 24 write-ups in [EXPERIMENTS.md](EXPERIMENTS.md). All but the real-arm comparison have results.
+- **Inspector:** a browser view of the contact, the seat check, the failure stage, and the real-arm status.
 
-The project is labware robotics. The first scene is an SO-101 at a lab table. The task is to pick a capped vial from a rack and seat it in a holder. Seated means the vial is in the hole, upright, and still there after release.
+## Next: the real SO-101
 
-## Next
+The arm is on hand. Repeat the same task with the same vial, rack, and holder:
 
-Repeat the same task on the real SO-101, which is on hand: same vial, rack, and holder, then compare the real failures with the simulated ones.
+1. Fill in the [measurement sheet](MEASUREMENT_SHEET.md), and replace the assumed numbers.
+2. Run the same scripted pick, and score it with the same seat check.
+3. Compare the real failures with the simulated ones.
 
-## Milestones
+## Still open in simulation
 
-1. Bench scene: arm, rack, capped vial, holder. Done.
-2. Scripted pick and place. Success means the vial is seated and stays seated. Done for the nominal pose.
-3. Trial harness with outcome labels. Done for a small batch of place offsets.
-4. Guardrail for contacts the arm could not have produced. Done for the scripted pick.
-5. Collision-geometry check on the vial, rack, and holder. Done for the current openings.
-6. Sweep of assumed numbers: friction, grasp offset, place offset, closed gripper, vial diameter, and holder clearance. Done for the current scene.
-7. README with the result. Updated with the labeled batch, the opening check, the sweep, the later experiments, and an index of the separate experiment write-ups.
-8. Inspection toggles for contact trust, the success check, the failure stage, and the sim-to-real path. Done.
-9. Contact tuning, label stability, pose noise, a lead-in holder, recovery, domain randomization, and system identification. Done for the current scene.
-10. Contact guardrail for force, energy, and unstable steps. Matched repeats, a noise floor, a negative control, and a wall-shape check. Done for the current scene.
-11. Experiment write-up. Each experiment has its own question, held settings, result, discussion, and limit. The README demo opens the full video. Done.
-12. Contact slide, 20 repeats, Gaussian insertion trials, contact randomization, grasp-close lift, and a held 2.5 mm search. Done for the current scene.
+- A tipped vial sinks more than 1.5 mm into the bench.
+- Some failed-place labels change with the wall shape and the MuJoCo version.
 
-## Left for later
+## Later
 
 Liquid, powder, pipetting, uncapping, and a trained policy.

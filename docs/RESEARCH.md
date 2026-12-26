@@ -7,7 +7,7 @@ Every size used in the scene is marked sourced, borrowed, or assumed. A simulate
 | Item | Value | Status | Source |
 | --- | --- | --- | --- |
 | Robot | SO-101 follower | sourced | [Hugging Face SO-101 docs](https://huggingface.co/docs/lerobot/so101), [SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100) |
-| Model file | `so101_new_calib.xml` | sourced | SO-ARM100 `Simulation/SO101`. Mesh path changed from `assets` to `so101/assets` so the bench scene can include it. |
+| Model file | `so101_new_calib.xml` | sourced | SO-ARM100 `Simulation/SO101`. Mesh path changed from `assets` to `so101/assets` so the bench scene can include it. Jaw mesh collision turned off and two grasp pads added. |
 | Joints | 5 arm joints + gripper | sourced | same model |
 | Base collision | omitted in the official model | sourced | SO-ARM100 simulation README: base collision meshes were removed because of bad contact |
 

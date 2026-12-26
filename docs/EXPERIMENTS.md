@@ -6,7 +6,7 @@ These runs use the same scripted pick. A seat still means the vial is in the hol
 
 The question behind the runs is whether a failed seat is a real contact result or a simulator contact mistake, and which uncertain numbers decide whether the vial seats.
 
-The tables below are the original record. Some counts and depths differ on a clean install, as listed under [Reproducibility](../README.md#reproducibility). Dated notes stay in [RESEARCH_LOG.md](RESEARCH_LOG.md). Number sources stay in [RESEARCH.md](RESEARCH.md).
+The tables below are the original record. Some counts and depths differ on a clean install, as listed under [Reproducibility](../README.md#reproducibility). The main findings are summarized in the [README](../README.md#main-findings). The full dated record is in the [research log](RESEARCH_LOG.md), and number sources are in the [research notes](RESEARCH.md).
 
 ## Method
 
@@ -534,24 +534,6 @@ The recovered +2 mm x seat reached 3.79 mm. The recovered +3 mm y seat reached 3
 The held search, the 2.5 mm spacing, and the rule that success means inserted before release follow the vial-insertion search in [Butterworth et al., 2023](https://arxiv.org/abs/2307.00671).
 
 **Limit.** Eight fixed offsets, one search path. The search slides at the place height. It does not use a force stop.
-
-## What these runs support
-
-- The centered simulated pick seats, and that contact stays within 0.87 mm. The peak vial force on that run is 0.88 N.
-- The grasp is the narrow part of the motion. A 0.5 mm grasp offset, or 1 mm of target noise, loses the vial. A 0.1 mm start nudge also drops the vial.
-- A 3 mm or 6 mm place offset does not seat in the default batch.
-- The seven place-offset labels stay the same on a repeat, on a 0.001 mm start nudge, and after a visual-only color change.
-- The 3 mm and 6 mm labels stay the same when the timestep or the solver iteration count changes. A 1 mm place offset in x does not.
-- The centered seat stays seated when the wall shape changes. Several failed-place labels change with the wall shape.
-- A better seat count is not enough. The lead-in seats and the recovered seats still press more than 1.5 mm.
-- The scripted pick does not stay seated when mass, friction, delay, and pose are drawn together.
-- On the current place batch, the force and energy checks stay quiet. The untrustworthy labels on that batch are deep penetrations.
-- On the default pyramidal cone, a 15° cube slide finishes 11.52° off heading. The elliptic cone keeps those slides within 0.13°.
-- Twenty centered repeats all seat, with the same pose, 0.880 N, and 0.87 mm.
-- A 1 mm Gaussian place error seats 49 of 60. A 2 mm error seats 18 of 60. Trusted seats are 39 and 13.
-- The same 1 mm place error seats 14 of 30 when contact stiffness and friction change.
-- Only the 0.12 rad close seats. A tighter or looser close loses the vial.
-- A 2.5 mm held search seats the +2 mm x place and the +3 mm y rim. Both recovered seats press more than 1.5 mm.
 
 ## Limits
 
