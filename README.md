@@ -16,6 +16,41 @@ The scene used for every run, from the room, wide, bench, and top cameras.
 
 The inspector. Play runs the pick from the clean approach. The panels report contact, the seat check, and the label.
 
+**Status:** simulation only. The pick is scripted, and no real SO-101 run has been compared yet.
+
+## Quick start
+
+Python 3.11 or newer.
+
+```bash
+git clone https://github.com/dara-miao/labware-robotics.git
+cd labware-robotics
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/python scripts/run_pick.py
+```
+
+`run_pick.py` runs the nominal pick and prints `seated: True`.
+
+To watch it, start the inspector and open [http://127.0.0.1:8765](http://127.0.0.1:8765) on the same computer:
+
+```bash
+.venv/bin/python scripts/inspect_app.py
+```
+
+Press play to run the pick. Pose error shifts the grasp and place targets by up to 5 mm. Funnel nest switches to the holder with the wider mouth. Randomize changes the scene for the next run.
+
+On macOS, the same scene opens in the MuJoCo viewer with `.venv/bin/mjpython scripts/view.py`. Its keys are `1` contact, `2` success check, `3` failure label, `4` sim to real, `P` start pick-and-place, `F` funnel nest, `N` 2 mm pose noise, `D` randomize, and `R` reset.
+
+| Command | What it does |
+| --- | --- |
+| `.venv/bin/python scripts/run_trials.py` | The seven place offsets, with the label and deepest contact |
+| `.venv/bin/python scripts/run_checks.py` | The rack and holder openings, and the nominal contacts |
+| `.venv/bin/python scripts/run_sweep.py` | The assumed-number sweep |
+| `.venv/bin/python scripts/run_experiments.py` | Experiments 1, 4 to 7, and 10 to 18 |
+| `.venv/bin/python scripts/run_contact_checks.py` | Experiments 19 to 24 |
+| `.venv/bin/python -m pytest` | The test suite |
+
 ## Why this project
 
 A laboratory pick looks simple until the vial has to enter a hole that is only a little wider than the vial itself. A miss can come from the grasp, the carry, or the contact between the vial and the holder. A single success flag does not say which of those happened, and a seated label can still hide a contact the arm could not have produced.
@@ -99,13 +134,7 @@ The full record for each experiment, including the held settings, the table, the
 
 The later runs use published checks as the method, then record this scene. A cube slide and a cube drag check the contact solver ([Le Lidec et al., 2024](https://arxiv.org/abs/2304.06372)). Twenty repeats check whether the centered pick stays the same ([Collins, Howard, and Leitner, 2019](https://arxiv.org/abs/1811.01484)). A 60-trial Gaussian place error checks insertion under 1 mm and 2 mm uncertainty ([Van Wyk et al., 2018](https://doi.org/10.1109/TRO.2018.2791591)). A held 2.5 mm search checks whether a missed place can still be inserted before release ([Butterworth et al., 2023](https://arxiv.org/abs/2307.00671)).
 
-To repeat the runs:
-
-```bash
-.venv/bin/python scripts/run_experiments.py
-.venv/bin/python scripts/run_sweep.py
-.venv/bin/python scripts/run_contact_checks.py
-```
+The commands that repeat these runs are in [Quick start](#quick-start).
 
 ## Results
 
@@ -130,6 +159,26 @@ The centered place seats. The same motion with the place target shifted by 3 mm 
 
 The three tilted results in the place-offset batch sink 5.20 mm, 6.00 mm, and 5.54 mm into the bench. Peak vial force on that batch stays between 0.88 N and 2.88 N. The untrustworthy labels on that batch are penetrations deeper than 1.5 mm. The force and energy limits do not fire.
 
+## Reproducibility
+
+Contact results depend on the MuJoCo version, so `pyproject.toml` pins `mujoco==4.2.0`. Across the releases tried from 3.3.7 to 4.2.0, the seven place-offset labels change, and the centered pick is dropped on 3.3.7 through 3.7.0 and tilts on 3.11.0 and 3.12.0.
+
+The numbers in this README are the original record. A clean install on Linux x86-64 with MuJoCo 4.2.0 gave the same seven place-offset labels and the same main findings, with different exact counts:
+
+| Check | Original record | Clean install |
+| --- | --- | --- |
+| Centered pick, 20 repeats | 20 seated, 0.87 mm, 0.880 N | 20 seated, 0.87 mm, 0.874 N |
+| Place batch | 1 seated, 3 tilted, 3 rim | the same labels |
+| Depth of the three tilts | 5.20, 6.00, 5.54 mm | 6.24, 5.76, 6.16 mm |
+| Gaussian place error, 1 mm | 49 of 60, 39 trusted | 51 of 60, 43 trusted |
+| Gaussian place error, 2 mm | 18 of 60, 13 trusted | 21 of 60, 13 trusted |
+| Contact randomization | 14 of 30 | 12 of 30 |
+| Domain randomization | 1 of 8 | 3 of 8 |
+| Place labels at other timesteps | all 7 unchanged | 6 of 7 unchanged |
+| 15° cube slide, pyramidal cone | 11.52° off | 11.52° off |
+
+Read the counts as a range. The centered seat, the narrow grasp, and the loss of the seat with place error hold in both. Single failed-place labels and exact depths do not always carry over.
+
 ## What these runs support
 
 - Score the seat after release, and label the stage that broke.
@@ -150,71 +199,28 @@ Liquid, powder, pipetting, uncapping, and a trained policy are outside the curre
 ## More
 
 - [Experiments](docs/EXPERIMENTS.md): each run, with the question, the held settings, the result, the discussion, and the limit.
-- [Research notes](docs/RESEARCH.md): every scene number, marked sourced, borrowed, assumed, simulated, or sample.
+- [Research notes](docs/RESEARCH.md): every scene number, marked sourced, borrowed, assumed, or simulated.
 - [Research log](docs/RESEARCH_LOG.md): dated decisions and the history of the runs.
 - [Measurement sheet](docs/MEASUREMENT_SHEET.md): the numbers to measure on the real bench before a sim-to-real comparison.
 - [Plan](docs/PLAN.md): the current scope and what is left.
 
-## Open the inspector
+## Regenerate the media
 
-GitHub can show the demo GIF on this page. Clicking it opens the full video. The live inspector runs on the computer that starts it. `http://127.0.0.1:8765` opens only in a browser on that same computer.
-
-The inspector shows four panels. Contact says whether the deepest touch stays within 1.5 mm, whether the peak vial force stays within 20 N, and whether the vial gains energy after release. The success check shows the hole, the upright pose, and the release. The label says which stage broke: grasp, lift, carry, place, release, or done. The sim-to-real panel uses that same seat check and waits for real runs. Until a run finishes, the failure-label and sim-to-real fields marked sample are placeholders.
-
-Clone the repository and enter that folder. These commands fail if they are run from the home folder.
-
-```bash
-git clone https://github.com/dara-miao/labware-robotics.git
-cd labware-robotics
-python3 -m venv .venv
-.venv/bin/pip install -e ".[dev]"
-.venv/bin/python scripts/inspect_app.py
-```
-
-Leave that last command running, then open [http://127.0.0.1:8765](http://127.0.0.1:8765) in a browser on the same computer. If the repository is already cloned, start with `cd` into that folder.
-
-On the inspector, pose error can be set from 0 mm to 5 mm. The funnel nest is the holder with the wider mouth. Randomize changes the scene, and play starts the motion after that. The sun and moon control in the top right switches light mode and dark mode.
-
-On macOS, the MuJoCo window is:
-
-```bash
-.venv/bin/mjpython scripts/view.py
-```
-
-Keys: `1` contact, `2` success check, `3` failure label, `4` sim to real, `P` start pick-and-place, `F` funnel nest, `N` 2 mm pose noise, `D` randomize, `R` reset.
-
-## Run it
-
-Python 3.10 or newer.
-
-```bash
-python3 -m venv .venv
-.venv/bin/pip install -e ".[dev]"
-.venv/bin/python -m pytest
-.venv/bin/python scripts/run_pick.py
-.venv/bin/python scripts/run_trials.py
-.venv/bin/python scripts/run_checks.py
-.venv/bin/python scripts/run_sweep.py
-.venv/bin/python scripts/run_contact_checks.py
-```
-
-`run_pick.py` prints the nominal place. `run_trials.py` prints one line per offset, the label, and the deepest contact. `run_checks.py` measures the rack and holder openings and checks the nominal contacts. `run_sweep.py` repeats the pick while changing the grasp offset, the place offset, the vial friction, the closed gripper command, the vial diameter, and the holder hole. `run_contact_checks.py` runs the cube slide, the cube drag, the 20 centered repeats, the Gaussian insertion sets, the grasp-close lift, and the held search.
-
-To save a picture of the scene:
+To save the bench, wide, room, and top views to `artifacts/`:
 
 ```bash
 .venv/bin/python scripts/render_scene.py
 ```
 
-That script saves the bench, wide, room, and top views. It needs an OpenGL context. If the picture cannot be saved, the tests still check that the scene loads and the vial settles in the rack.
-
-To record the demo again, starting after the opening swing from the rest pose:
+To record the demo again, with `ffmpeg` installed:
 
 ```bash
 .venv/bin/python scripts/record_demo.py
 ffmpeg -framerate 24 -i artifacts/demo_frames/frame_%04d.png -c:v libx264 -pix_fmt yuv420p -crf 20 -movflags +faststart docs/demo.mp4
 ffmpeg -framerate 24 -i artifacts/demo_frames/frame_%04d.png -vf "fps=12,scale=640:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=128[p];[s1][p]paletteuse=dither=bayer" docs/demo.gif
 ```
+
+Both scripts need an OpenGL context. On a Linux machine with no display, set `MUJOCO_GL=egl`.
 
 ## Scene
 

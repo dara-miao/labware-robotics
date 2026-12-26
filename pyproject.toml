@@ -1,10 +1,17 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "labware-robotics"
 version = "0.1.0"
-description = "Robotics project for handling labware, starting with an SO-101 vial pick and place."
-requires-python = ">=3.10"
+description = "A MuJoCo simulation of an SO-101 arm seating a capped lab vial, with contact checks on every attempt."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
 dependencies = [
-  "mujoco>=3.2",
+  # Contact results change between MuJoCo releases. See Reproducibility in the README.
+  "mujoco==4.2.0",
   "numpy>=1.26",
 ]
 
