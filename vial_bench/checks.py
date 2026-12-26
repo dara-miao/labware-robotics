@@ -227,10 +227,8 @@ def _check_opening(model, prefix, center, z, expected_radius) -> dict:
         round(opening + extra, 5): _wall_misses(model, data, walls, center, opening + extra, z)
         for extra in (0.001, 0.003, 0.005)
     }
-    hole_clear = not any(
-        _point_in_geom(model, data, geom_id, np.array([center[0], center[1], z]))
-        for geom_id in walls
-    )
+    middle = np.array([[center[0], center[1], z]])
+    hole_clear = not _in_any_geom(model, data, walls, middle).any()
     return {
         "opening_min_m": opening,
         "opening_max_m": max(radii),
@@ -259,46 +257,47 @@ def _geom_name(model, geom_id: int) -> str:
 
 def _first_wall_radius(model, data, walls, center, deg, z) -> float:
     angle = math.radians(deg)
-    for radius in np.linspace(0.004, 0.016, 800):
-        point = np.array([
-            center[0] + radius * math.cos(angle),
-            center[1] + radius * math.sin(angle),
-            z,
-        ])
-        if any(_point_in_geom(model, data, geom_id, point) for geom_id in walls):
-            return float(radius)
-    return float("inf")
+    radii = np.linspace(0.004, 0.016, 800)
+    points = np.column_stack([
+        center[0] + radii * math.cos(angle),
+        center[1] + radii * math.sin(angle),
+        np.full(len(radii), z),
+    ])
+    hits = np.flatnonzero(_in_any_geom(model, data, walls, points))
+    return float(radii[hits[0]]) if len(hits) else float("inf")
 
 
 def _wall_misses(model, data, walls, center, radius, z) -> int:
-    misses = 0
-    for deg in range(360):
-        angle = math.radians(deg)
-        point = np.array([
-            center[0] + radius * math.cos(angle),
-            center[1] + radius * math.sin(angle),
-            z,
-        ])
-        if not any(_point_in_geom(model, data, geom_id, point) for geom_id in walls):
-            misses += 1
-    return misses
+    angles = [math.radians(deg) for deg in range(360)]
+    points = np.array([
+        [center[0] + radius * math.cos(angle), center[1] + radius * math.sin(angle), z]
+        for angle in angles
+    ])
+    return int(np.count_nonzero(~_in_any_geom(model, data, walls, points)))
 
 
-def _point_in_geom(model, data, geom_id, point) -> bool:
-    local = data.geom_xmat[geom_id].reshape(3, 3).T @ (point - data.geom_xpos[geom_id])
+def _in_any_geom(model, data, geoms, points) -> np.ndarray:
+    inside = np.zeros(len(points), dtype=bool)
+    for geom_id in geoms:
+        inside |= _points_in_geom(model, data, geom_id, points)
+    return inside
+
+
+def _points_in_geom(model, data, geom_id, points) -> np.ndarray:
+    """Say which of the N x 3 world points are inside one geom."""
+    local = (points - data.geom_xpos[geom_id]) @ data.geom_xmat[geom_id].reshape(3, 3)
     size = model.geom_size[geom_id]
     geom_type = model.geom_type[geom_id]
     if geom_type == mujoco.mjtGeom.mjGEOM_BOX:
-        return bool(np.all(np.abs(local) <= size + 1e-6))
+        return np.all(np.abs(local) <= size + 1e-6, axis=1)
     if geom_type == mujoco.mjtGeom.mjGEOM_CYLINDER:
-        radial = float(np.hypot(local[0], local[1]))
-        return radial <= size[0] + 1e-6 and abs(local[2]) <= size[1] + 1e-6
+        radial = np.hypot(local[:, 0], local[:, 1])
+        return (radial <= size[0] + 1e-6) & (np.abs(local[:, 2]) <= size[1] + 1e-6)
     if geom_type == mujoco.mjtGeom.mjGEOM_SPHERE:
-        return float(np.linalg.norm(local)) <= size[0] + 1e-6
+        return np.linalg.norm(local, axis=1) <= size[0] + 1e-6
     if geom_type == mujoco.mjtGeom.mjGEOM_CAPSULE:
-        radial = float(np.hypot(local[0], local[1]))
-        if abs(local[2]) <= size[1] + 1e-6:
-            return radial <= size[0] + 1e-6
-        cap_z = size[1] if local[2] > 0 else -size[1]
-        return float(np.linalg.norm(local - np.array([0.0, 0.0, cap_z]))) <= size[0] + 1e-6
-    return False
+        radial = np.hypot(local[:, 0], local[:, 1])
+        beyond = np.abs(local[:, 2]) > size[1] + 1e-6
+        axial = np.where(beyond, np.abs(local[:, 2]) - size[1], 0.0)
+        return np.hypot(radial, axial) <= size[0] + 1e-6
+    return np.zeros(len(points), dtype=bool)

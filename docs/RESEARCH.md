@@ -1,6 +1,6 @@
 # Research notes
 
-Every size used in the scene is marked sourced, borrowed, or assumed. A simulated reading is a MuJoCo value. A sample value is a placeholder on the inspector until a run or a real log fills it.
+Every size used in the scene is marked sourced, borrowed, or assumed. A simulated reading is a MuJoCo value.
 
 ## Arm
 
@@ -53,7 +53,7 @@ The official SO-101 jaw meshes are kept for the picture. Their contact slipped d
 
 ## Inspector numbers
 
-The browser inspector reads the live MuJoCo state. A depth, a pose, or a yes/no seat check is a simulation reading. A cutoff used to turn that reading into trustworthy, upright, or in the hole is a project rule. Idle failure-label and sim-to-real fields marked sample are placeholders.
+The browser inspector reads the live MuJoCo state. A depth, a pose, or a yes/no seat check is a simulation reading. A cutoff used to turn that reading into trustworthy, upright, or in the hole is a project rule. Before a run, the failure label reads not run. The sim-to-real panel reads 0 real attempts until a real log exists.
 
 | Number on the inspector | What it is | Status | Source |
 | --- | --- | --- | --- |
@@ -68,8 +68,7 @@ The browser inspector reads the live MuJoCo state. A depth, a pose, or a yes/no 
 | Released | Neither grasp pad is touching the vial | simulated | Pad contact in the current MuJoCo state |
 | Label and stage | seated, missed, slipped, dropped, rim, tilted, or unseated, and the stage that broke | simulated | Computed from the grasp, lift, carry, and the seat check after release |
 | Sensor agrees | The privileged seat check and a sensor seat check give the same seated result | simulated | The sensor view adds up to 3 mm of pose noise. That 3 mm is assumed. |
-| Idle label, stage, and reason | seated, done, sample seat | sample | Shown only until a run finishes |
-| Idle sim-to-real fields | sample comparison, and 8 sample real attempts | sample | The real log is empty. `real_attempts` is 0 until `data/real_trials.jsonl` exists. |
+| Real attempts | 0 | not recorded yet | The real log is empty. `real_attempts` is 0 until `data/real_trials.jsonl` exists. |
 | Pose error, 0 mm to 5 mm | Random shift of the grasp and place targets | assumed | Control range chosen for the inspector |
 
 On reset, the inspector places the vial in the rack and reads contacts before the vial settles. That idle depth can show 0.00 mm. After the vial settles in the rack, the rack-floor contact is about 0.05 mm.

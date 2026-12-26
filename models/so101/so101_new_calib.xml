@@ -1,6 +1,7 @@
 <?xml version="1.0" ?>
 <!-- Generated using onshape-to-robot -->
 <!-- Onshape https://cad.onshape.com/documents/7715cc284bb430fe6dab4ffd/w/4fd0791b683777b02f8d975a/e/826c553ede3b7592eb9ca800 -->
+<!-- From TheRobotStudio/SO-ARM100, Simulation/SO101, Apache 2.0 (see LICENSE in this folder). Modified for labware-robotics: meshdir changed from "assets" to "so101/assets", jaw mesh collisions turned off, and two sphere grasp pads added. -->
 <mujoco model="so101_new_calib">
   <compiler angle="radian" meshdir="so101/assets" autolimits="true"/>
   <default>

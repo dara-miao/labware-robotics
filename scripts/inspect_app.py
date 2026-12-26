@@ -568,7 +568,7 @@ PAGE = """<!doctype html>
           <div class="row"><dt>Sensor agrees</dt><dd id="sim-sensor">—</dd></div>
           <div class="row"><dt>Real attempts</dt><dd id="sim-real">—</dd></div>
         </dl>
-        <p class="note" id="sim-note">Sample values stand in until real SO-101 runs are recorded.</p>
+        <p class="note" id="sim-note">No real SO-101 runs have been recorded yet.</p>
       </section>
     </div>
   </main>
@@ -664,10 +664,10 @@ PAGE = """<!doctype html>
         document.getElementById('label-reason').textContent = state.label.reason || '—';
         setPill('label-pill', state.label.label === 'seated' ? 'pass' : 'fail', state.label.label);
       } else {
-        document.getElementById('label-name').textContent = 'seated';
-        document.getElementById('label-stage').textContent = 'done';
-        document.getElementById('label-reason').textContent = 'sample seat';
-        setPill('label-pill', 'wait', 'sample');
+        document.getElementById('label-name').textContent = 'not run';
+        document.getElementById('label-stage').textContent = '—';
+        document.getElementById('label-reason').textContent = '—';
+        setPill('label-pill', 'wait', 'not run');
       }
 
       const sim = state.sim2real;
@@ -679,12 +679,12 @@ PAGE = """<!doctype html>
         document.getElementById('sim-note').textContent = sim.note || 'The real SO-101 comparison uses this same seat check.';
         setPill('sim-pill', 'pass', 'compared');
       } else {
-        document.getElementById('sim-status').textContent = 'sample comparison';
-        document.getElementById('sim-check').textContent = 'yes';
+        document.getElementById('sim-status').textContent = 'waiting for real runs';
+        document.getElementById('sim-check').textContent = yesNo(sim.same_success_check);
         document.getElementById('sim-sensor').textContent = yesNo(sim.observations.success_agrees);
-        document.getElementById('sim-real').textContent = '8 sample';
-        document.getElementById('sim-note').textContent = 'Sample values stand in until real SO-101 runs are recorded.';
-        setPill('sim-pill', 'wait', 'sample');
+        document.getElementById('sim-real').textContent = '0';
+        document.getElementById('sim-note').textContent = 'No real SO-101 runs have been recorded yet.';
+        setPill('sim-pill', 'wait', 'waiting');
       }
     }
 
