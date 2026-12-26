@@ -6,6 +6,8 @@
 from __future__ import annotations
 
 import json
+import os
+import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -226,7 +228,8 @@ class Bench:
             return panel
 
 
-BENCH = Bench()
+# Built in main(), so importing this file does not start the renderer.
+BENCH: Bench | None = None
 
 PAGE = """<!doctype html>
 <html lang="en" data-theme="light">
@@ -857,9 +860,34 @@ def _png_bytes(image: np.ndarray) -> bytes:
     return png
 
 
+def inspector_port() -> int:
+    raw = os.environ.get("INSPECT_PORT", str(PORT))
+    try:
+        port = int(raw)
+    except ValueError as exc:
+        raise SystemExit(f"INSPECT_PORT must be an integer, got {raw!r}") from exc
+    if not 1 <= port <= 65535:
+        raise SystemExit(f"INSPECT_PORT must be between 1 and 65535, got {port}")
+    return port
+
+
 def main() -> None:
-    server = ThreadingHTTPServer((HOST, PORT), Handler)
-    print(f"inspector: http://{HOST}:{PORT}")
+    global BENCH
+    port = inspector_port()
+    try:
+        server = ThreadingHTTPServer((HOST, port), Handler)
+    except OSError as exc:
+        if exc.errno in {48, 98}:
+            print(
+                f"port {port} is already in use. "
+                f"Open http://{HOST}:{port} if the inspector is already running, "
+                "or start this checkout on another port, for example INSPECT_PORT=8766.",
+                file=sys.stderr,
+            )
+            raise SystemExit(1) from exc
+        raise
+    BENCH = Bench()
+    print(f"inspector: http://{HOST}:{port}", flush=True)
     server.serve_forever()
 
 
