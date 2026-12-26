@@ -8,7 +8,7 @@ A MuJoCo simulation of an SO-101 arm picking up a capped lab vial and seating it
 
 *The nominal pick, from above the rack to a seated vial. Click for the full video.*
 
-**Status:** simulation only. The motion is scripted, and no real SO-101 run has been compared yet. To try it, see [Run it yourself](#run-it-yourself).
+**Status:** the simulation is done, and the next step is running the same pick on my real SO-101. All results below are from simulation. To try it, see [Run it yourself](#run-it-yourself).
 
 ## Main findings
 
@@ -24,7 +24,7 @@ So far, in simulation, it can be either. Small errors in the grasp or place are 
 
 A vial pick looks simple until the vial has to enter a hole only slightly wider than itself. A miss can start in the grasp, the carry, or the contact with the holder, and a single success flag does not say which. Even a success can hide a contact that no real arm could produce.
 
-So this project scores the move before adding liquids, a learned policy, or hardware. The simulated labels are the baseline that later runs on a real SO-101 will be compared with.
+So this project scores the move before adding liquids, a learned policy, or hardware. The simulated labels are the baseline for the real SO-101 runs that come next.
 
 ## The setup
 
@@ -144,10 +144,18 @@ Treat the exact counts and depths as approximate, and any single failure label w
 
 ## Limitations
 
-- **No real-arm data.** A real SO-101 may behave differently under the same commands.
+- **No real-arm data yet.** The real SO-101 may behave differently under the same commands.
 - **Assumed inputs.** The holder, rack, pads, and several friction and mass values have not been measured.
 - **Small samples.** Most settings were run once, and each randomized insertion set used one seed.
 - **Narrow scope.** Liquids, powders, pipetting, uncapping, and trained policies are not covered.
+
+## Next step: the real SO-101
+
+I have the arm, so the next step is to repeat this pick on it:
+
+1. Measure the real vial, rack, holder, and grip, and replace the assumed numbers using the [measurement sheet](docs/MEASUREMENT_SHEET.md).
+2. Run the same scripted pick, and score each attempt with the same three-part seat check.
+3. Compare the real labels with the simulated ones, to see which failures are real and which come from the simulator.
 
 ## Run it yourself
 
