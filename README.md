@@ -210,7 +210,7 @@ Rendering needs an OpenGL context. On a Linux machine with no display, set `MUJO
 
 - [Experiments](docs/EXPERIMENTS.md): the full write-up of every run
 - [Research notes](docs/RESEARCH.md): the source and status of every number
-- [Research log](docs/RESEARCH_LOG.md): dated decisions and run history
+- [Research log](docs/RESEARCH_LOG.md): the full record of decisions, runs, and fixes
 - [Measurement sheet](docs/MEASUREMENT_SHEET.md): what to measure on the real bench
 - [Plan](docs/PLAN.md): current scope and next steps
 
