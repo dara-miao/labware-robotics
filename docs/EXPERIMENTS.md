@@ -6,7 +6,7 @@ These runs use the same scripted pick. A seat still means the vial is in the hol
 
 The question behind the runs is whether a failed seat is a real contact result or a simulator contact mistake, and which uncertain numbers decide whether the vial seats.
 
-The tables below were checked on the current scene. Dated notes stay in [RESEARCH_LOG.md](RESEARCH_LOG.md). Number sources stay in [RESEARCH.md](RESEARCH.md).
+The tables below are the original record. Some counts and depths differ on a clean install, as listed under [Reproducibility](../README.md#reproducibility). Dated notes stay in [RESEARCH_LOG.md](RESEARCH_LOG.md). Number sources stay in [RESEARCH.md](RESEARCH.md).
 
 ## Method
 

@@ -1,79 +1,54 @@
 # Labware robotics
 
-A MuJoCo simulation of an SO-101 arm seating a capped laboratory vial, built to study one question:
+A MuJoCo simulation of an SO-101 arm picking up a capped lab vial and seating it in a holder, built to answer one question:
 
-**When a vial does not end seated, is that a contact failure, or a mistake in the shapes the simulator uses for contact, and which uncertain numbers decide the seat?**
+**When the vial does not end up seated, is that a real contact failure or an artifact of the simulator, and which uncertain numbers decide it?**
 
-[![The SO-101 picks a capped 4 mL vial from the rack and seats it in the holder](docs/demo.gif)](docs/demo.mp4)
+[![The SO-101 picks a capped 4 mL vial from the rack and seats it in the holder](docs/demo.webp)](docs/demo.mp4)
 
-The nominal pick, starting with the arm above the rack. The vial ends seated in the holder. Click for the full video.
+*The nominal pick, from above the rack to a seated vial. Click for the full video.*
 
-![The lab bench from the room, wide, bench, and top cameras](docs/scene.gif)
+**Status:** simulation only. The motion is scripted, and no real SO-101 run has been compared yet. To try it, see [Run it yourself](#run-it-yourself).
 
-The scene used for every run, from the room, wide, bench, and top cameras.
+## Main findings
 
-![The inspector playing the pick and reporting the seated result](docs/inspector.gif)
+So far, in simulation, it can be either. Small errors in the grasp or place are enough to lose the seat, but some failure labels change with the simulator's settings, and some seats rely on contacts too deep to trust.
 
-The inspector. Play runs the pick from the clean approach. The panels report contact, the seat check, and the label.
-
-**Status:** simulation only. The pick is scripted, and no real SO-101 run has been compared yet.
-
-## Quick start
-
-Python 3.11 or newer.
-
-```bash
-git clone https://github.com/dara-miao/labware-robotics.git
-cd labware-robotics
-python3 -m venv .venv
-.venv/bin/pip install -e ".[dev]"
-.venv/bin/python scripts/run_pick.py
-```
-
-`run_pick.py` runs the nominal pick and prints `seated: True`.
-
-To watch it, start the inspector and open [http://127.0.0.1:8765](http://127.0.0.1:8765) on the same computer:
-
-```bash
-.venv/bin/python scripts/inspect_app.py
-```
-
-Press play to run the pick. Pose error shifts the grasp and place targets by up to 5 mm. Funnel nest switches to the holder with the wider mouth. Randomize changes the scene for the next run.
-
-On macOS, the same scene opens in the MuJoCo viewer with `.venv/bin/mjpython scripts/view.py`. Its keys are `1` contact, `2` success check, `3` failure label, `4` sim to real, `P` start pick-and-place, `F` funnel nest, `N` 2 mm pose noise, `D` randomize, and `R` reset.
-
-| Command | What it does |
-| --- | --- |
-| `.venv/bin/python scripts/run_trials.py` | The seven place offsets, with the label and deepest contact |
-| `.venv/bin/python scripts/run_checks.py` | The rack and holder openings, and the nominal contacts |
-| `.venv/bin/python scripts/run_sweep.py` | The assumed-number sweep |
-| `.venv/bin/python scripts/run_experiments.py` | Experiments 1, 4 to 7, and 10 to 18 |
-| `.venv/bin/python scripts/run_contact_checks.py` | Experiments 19 to 24 |
-| `.venv/bin/python -m pytest` | The test suite |
+1. **The nominal pick is clean and repeatable.** All 20 repeats seat with the same pose, force, and contact depth.
+2. **The grasp is the weak point.** A 0.5 mm grasp offset slips, and a 0.1 mm nudge to the vial's starting position drops it. Of the six gripper closes tested, only the default 0.12 rad seats the vial.
+3. **Small place errors matter.** With the grasp centered, a random 1 mm place error seats 49 of 60 trials. At 2 mm, that falls to 18 of 60.
+4. **A seated vial is not proof of a good contact.** Adding a wider mouth to the holder raises the place batch from 1 seat to 4, but all four press deeper than the trust limit.
+5. **Failure labels depend on how the walls are modeled.** Rebuilding the same hole from different collision shapes keeps the centered seat but changes one to three of the seven place labels.
 
 ## Why this project
 
-A laboratory pick looks simple until the vial has to enter a hole that is only a little wider than the vial itself. A miss can come from the grasp, the carry, or the contact between the vial and the holder. A single success flag does not say which of those happened, and a seated label can still hide a contact the arm could not have produced.
+A vial pick looks simple until the vial has to enter a hole only slightly wider than itself. A miss can start in the grasp, the carry, or the contact with the holder, and a single success flag does not say which. Even a success can hide a contact that no real arm could produce.
 
-I built this scene to score that move before adding liquids, a learned policy, or the real arm. The same vial, rack, holder, and SO-101 are planned for a later real run. Until those runs exist, the simulated labels are the record, and they are also the comparison those real attempts will use.
+So this project scores the move before adding liquids, a learned policy, or hardware. The simulated labels are the baseline that later runs on a real SO-101 will be compared with.
 
-## The model
+## The setup
 
-- **The arm.** An SO-101 follower from TheRobotStudio/SO-ARM100. The official jaw meshes are kept for the picture. Their contact slipped on the vial and penetrated it, so the grasp uses two sphere pads of 4 mm radius.
-- **The vial.** A capped 4 mL vial, 15 mm outer diameter and 45 mm capped height, from the Chemglass and Wheaton listings. Cap diameter, cap height, and mass are borrowed or assumed, and are listed in the research notes.
-- **The rack and holder.** Open wells. The drawn walls are the shapes that collide. The holder hole radius is 8.25 mm and the rack well radius is 8.5 mm. Both sizes are assumed.
-- **The controller.** A scripted motion: move above the rack, lower, close, lift, carry, lower, open, and retreat. There is no trained policy in this version.
-- **The trial harness.** Each attempt is labeled from the motion and from the vial after release.
+![The lab bench from the room, wide, bench, and top cameras](docs/scene.webp)
 
-A place is seated only when all three are true:
+- **Arm:** an SO-101 follower from [TheRobotStudio/SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100). The official jaw meshes slipped on the vial and sank into it, so they are drawn only. Two sphere pads of 4 mm radius do the gripping.
+- **Vial:** 4 mL, 15 mm in diameter and 45 mm tall with its cap, from the Chemglass and Wheaton listings.
+- **Rack and holder:** open wells with radii of 8.5 mm and 8.25 mm. Both sizes are assumed.
+- **Motion:** move above the rack, lower, close, lift, carry, lower, open, and retreat.
 
-- the vial is down in the holder hole
-- the vial is upright
-- the vial is still there after the gripper opens and the arm moves away
+Every scene number is marked sourced, borrowed, or assumed in the [research notes](docs/RESEARCH.md).
+
+### What you see is what collides
+
+Physics engines do not collide the detailed meshes they draw, so a picture can hide a contact error. In an early version, a solid visual cylinder covered the holder's hole. Now the drawn rack and holder walls are the same shapes the solver uses. MuJoCo collides convex shapes, so each round wall is built from boxes: 16 for the holder and 12 for the rack.
+
+The bench contact is an invisible plane at the table top. The bottles, tip box, and other props are drawn only and sit off the pick path.
+
+## How an attempt is scored
+
+A vial counts as **seated** only when, after the gripper opens and the arm moves away, it is in the hole, upright, and still there. In the hole means within 4 mm of center and between 1 mm and 10 mm high. Upright means within about 18 degrees of vertical. Every other outcome gets a label that says what went wrong:
 
 | Label | Meaning |
 | --- | --- |
-| seated | In the hole, upright, and the gripper is clear |
 | missed | The gripper never touched the vial |
 | slipped | The gripper touched the vial, and the vial was not lifted |
 | dropped | The vial was lifted, then lost before the place finished |
@@ -81,29 +56,41 @@ A place is seated only when all three are true:
 | tilted | The vial is not upright after release |
 | unseated | The place failed in another way |
 
-Every size used in the scene is marked sourced, borrowed, or assumed in [docs/RESEARCH.md](docs/RESEARCH.md).
+A separate **guardrail** checks whether the contact can be trusted. It flags:
 
-## Collision geometry
+- penetration deeper than 1.5 mm
+- a peak force on the vial above 20 N
+- an energy gain above 0.05 J/kg after release
+- contact between the vial and any part of the arm except the pads
+- a vial below the bench, or an unstable simulation step
 
-A physics engine does not collide the detailed meshes it draws. Each body has separate collision geometry, and that geometry is the surface the solver uses. If a visual cylinder covers a hole, the picture can show a closed tube while the contact hole is hidden. That cover was removed. The rack well and the holder cup are now the same geoms that collide.
+The nominal pick raises no flags: its deepest contact is 0.87 mm and its peak force is 0.88 N. All of these cutoffs are project rules, not MuJoCo limits.
 
-MuJoCo collides convex shapes. A hollow cup has to be built from convex pieces. The holder wall is 16 box segments and the rack wall is 12. Those seams are a modelling choice, so a failed-place label from this scene belongs to this wall shape until the wall is changed and the batch is run again.
+![The inspector playing the pick and reporting the seated result](docs/inspector.webp)
 
-The contact surface is an invisible plane at the table top. The drawn table, walls, and side props do not collide, and they do not cover the rack or holder holes.
+*The inspector shows the contact, seat check, and failure label as the pick runs.*
 
-## Seat check and guardrail
+## Results
 
-The hole window is a horizontal error under 4 mm and a vial height between 1 mm and 10 mm. Upright means the vial axis score is above 0.95, about 18 degrees from vertical. Those two cutoffs are project rules.
+Shifting only the place target shows how the seat is lost:
 
-The guardrail runs on every attempt. It flags an unstable step, penetration deeper than 1.5 mm, a peak vial force above 20 N, a post-release energy gain above 0.05 J/kg, a vial touch with an arm geom other than the two pads, and a vial below the bench. A seated label is kept as a clean contact only when those checks stay quiet. The 1.5 mm, 20 N, and 0.05 J/kg limits are project rules. MuJoCo does not define them.
+| Place offset | Result |
+| --- | --- |
+| none | seated |
+| +3 mm in x | tilted |
+| −3 mm in x | tilted |
+| +3 mm in y | rim |
+| −3 mm in y | tilted |
+| +6 mm in x | rim |
+| +6 mm in y | rim |
 
-On the nominal pick the vial seats. The deepest contact is 0.87 mm, between the rack floor and the vial body. The peak vial force is 0.88 N. The guardrail does not flag that run.
+The three tilted vials also sink 5.20 mm to 6.00 mm into the bench as they fall, so the guardrail does not trust those contacts. A smaller timestep and a stiffer bench do not bring that depth under the limit. This is still an open problem.
 
-## Experiments
+The simulator has limits of its own. In a separate cube test, MuJoCo's default friction cone turns a 15° slide by 11.52°, while the elliptic cone stays within 0.13°. On the vial pick, though, switching to the elliptic cone tips the centered vial.
 
-Each experiment changes one setting and reruns the same scripted pick, except the domain-randomization batch, which draws several numbers together. The seat check and the guardrail stay the same. Most of the earlier settings were run once. A count from one run is a result of that run. The later insertion sets use 20, 30, or 60 trials, with a Wilson 95% interval on the seated count.
+### All 24 experiments
 
-The full record for each experiment, including the held settings, the table, the discussion, and the limit, is in [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md).
+Each experiment changes one setting and reruns the same pick, except where several numbers are randomized together. The [experiment write-ups](docs/EXPERIMENTS.md) give the question, method, result, and limit of each one.
 
 | Experiment | What changed | Finding |
 | --- | --- | --- |
@@ -121,7 +108,7 @@ The full record for each experiment, including the held settings, the table, the
 | 12. Pose noise | Grasp and place targets shifted by up to 5 mm, three seeds | 1 mm, 2 mm, and 3 mm slip on the lift. At 5 mm, two seeds slip and one misses. |
 | 13. Lead-in holder | An open 10.5 mm mouth above the 8.25 mm hole | The batch becomes 4 seated and 3 tilted. Those four seats press more than 1.5 mm. |
 | 14. Recovery | One regrasp after a failed place | A rim vial can be seated on the retry. The recovered seats press more than 1.5 mm. |
-| 15. Domain randomization | Mass, friction, delay, pose, camera, and light | One of eight episodes seats. |
+| 15. Domain randomization | Mass, friction, damping, delay, pose, camera, and light | One of eight episodes seats. |
 | 16. System identification | Replay a lift and a drop | Lift height does not pick one vial friction. The drop matches a 0.02 s contact. |
 | 17. Privileged and sensor views | Exact pose versus a noisy pose | On the nominal seat, the two seat checks agree. |
 | 18. Sim to real | Real SO-101 attempts | Waiting for real runs. |
@@ -132,38 +119,13 @@ The full record for each experiment, including the held settings, the table, the
 | 23. Grasp close and lift | Closed gripper from 0.14 rad to 0.10 rad | Only 0.12 rad seats. |
 | 24. Held search | 2.5 mm search after a missed place | The search seats the +2 mm x place and the +3 mm y rim. Both seats press more than 1.5 mm. |
 
-The later runs use published checks as the method, then record this scene. A cube slide and a cube drag check the contact solver ([Le Lidec et al., 2024](https://arxiv.org/abs/2304.06372)). Twenty repeats check whether the centered pick stays the same ([Collins, Howard, and Leitner, 2019](https://arxiv.org/abs/1811.01484)). A 60-trial Gaussian place error checks insertion under 1 mm and 2 mm uncertainty ([Van Wyk et al., 2018](https://doi.org/10.1109/TRO.2018.2791591)). A held 2.5 mm search checks whether a missed place can still be inserted before release ([Butterworth et al., 2023](https://arxiv.org/abs/2307.00671)).
-
-The commands that repeat these runs are in [Quick start](#quick-start).
-
-## Results
-
-The centered place seats. The same motion with the place target shifted by 3 mm or 6 mm ends with 1 seated, 3 tilted, and 3 rim.
-
-| Place offset | Result |
-| --- | --- |
-| none | seated |
-| +3 mm in x | tilted |
-| −3 mm in x | tilted |
-| +3 mm in y | rim |
-| −3 mm in y | tilted |
-| +6 mm in x | rim |
-| +6 mm in y | rim |
-
-1. **The centered seat is repeatable in this simulator.** Twenty repeats all seat, with the same pose, 0.880 N peak vial force, and 0.87 mm deepest contact. The seven place-offset labels stay the same on a second run, on a 0.001 mm start nudge, and after a visual-only color change.
-2. **The grasp is the narrow part of the motion.** A 0.5 mm grasp offset slips. A 1 mm target error slips on the lift. Closing the gripper past 0.12 rad drops or slips the vial. Only the 0.12 rad close seats in the close-command sweep. A 0.1 mm start nudge also drops the vial.
-3. **A small place error is enough to lose the seat.** In the default batch, a 3 mm place error does not seat. With the grasp held centered, a Gaussian place error of 1 mm seats 49 of 60 trials. A 2 mm error seats 18 of 60. The trusted-seat counts are 39 and 13.
-4. **A seated label is not always a clean contact.** The lead-in holder raises the place batch from 1 seated to 4 seated, and all four of those seats press more than 1.5 mm. The recovered seats from the held search do the same.
-5. **Failed-place labels depend on the wall shape.** The centered seat stays seated when the walls are rebuilt. One to three failed-place labels change. The scene keeps the current boxes.
-6. **The default contact solver does not keep a diagonal slide on its heading.** On a separate cube scene, a 15° pyramidal slide finishes 11.52° off. The elliptic cone keeps those slides within 0.13°.
-
-The three tilted results in the place-offset batch sink 5.20 mm, 6.00 mm, and 5.54 mm into the bench. Peak vial force on that batch stays between 0.88 N and 2.88 N. The untrustworthy labels on that batch are penetrations deeper than 1.5 mm. The force and energy limits do not fire.
+Four published studies shaped the later checks: contact solver tests ([Le Lidec et al., 2024](https://arxiv.org/abs/2304.06372)), repeated runs ([Collins, Howard, and Leitner, 2019](https://arxiv.org/abs/1811.01484)), insertion under Gaussian error ([Van Wyk et al., 2018](https://doi.org/10.1109/TRO.2018.2791591)), and search before release ([Butterworth et al., 2023](https://arxiv.org/abs/2307.00671)).
 
 ## Reproducibility
 
-Contact results depend on the MuJoCo version, so `pyproject.toml` pins `mujoco==4.2.0`. Across the releases tried from 3.3.7 to 4.2.0, the seven place-offset labels change, and the centered pick is dropped on 3.3.7 through 3.7.0 and tilts on 3.11.0 and 3.12.0.
+Contact results depend on the MuJoCo version, so this project pins 4.2.0. In the releases tested from 3.3.7 to 4.2.0, the place labels vary, and the centered pick itself fails on 3.3.7 through 3.7.0, 3.11.0, and 3.12.0.
 
-The numbers in this README are the original record. A clean install on Linux x86-64 with MuJoCo 4.2.0 gave the same seven place-offset labels and the same main findings, with different exact counts:
+This README reports the original record. A clean install on Linux x86-64 with MuJoCo 4.2.0 reproduces the main findings, but not every count:
 
 | Check | Original record | Clean install |
 | --- | --- | --- |
@@ -175,63 +137,77 @@ The numbers in this README are the original record. A clean install on Linux x86
 | Contact randomization | 14 of 30 | 12 of 30 |
 | Domain randomization | 1 of 8 | 3 of 8 |
 | Place labels at other timesteps | all 7 unchanged | 6 of 7 unchanged |
+| Place labels changed by wall shape | 1 to 3 of 7 | 1 to 4 of 7 |
 | 15° cube slide, pyramidal cone | 11.52° off | 11.52° off |
 
-Read the counts as a range. The centered seat, the narrow grasp, and the loss of the seat with place error hold in both. Single failed-place labels and exact depths do not always carry over.
-
-## What these runs support
-
-- Score the seat after release, and label the stage that broke.
-- Keep the drawn hole and the colliding hole the same shape.
-- Run the guardrail on every attempt. A better seat count can still include a deep contact.
-- Measure a noise floor and a negative control before treating an unchanged label as evidence.
-- Treat assumed sizes, friction, and grasp numbers as measurements with a range, and sweep them.
-- Keep the real-arm comparison open until the SO-101 runs exist.
+Treat the exact counts and depths as approximate, and any single failure label with caution.
 
 ## Limitations
 
-This is simulation only. No real SO-101 attempt has been compared yet. The motion is scripted. The holder, rack, pads, and several friction and mass values are assumed. Most of the earlier settings were run once. The Gaussian place-error sets used one seed. The contact-randomization set used 30 trials and one seed. A simulated contact can still disagree with a real arm even when the commanded motion is the same.
+- **No real-arm data.** A real SO-101 may behave differently under the same commands.
+- **Assumed inputs.** The holder, rack, pads, and several friction and mass values have not been measured.
+- **Small samples.** Most settings were run once, and each randomized insertion set used one seed.
+- **Narrow scope.** Liquids, powders, pipetting, uncapping, and trained policies are not covered.
 
-The deep bench contact on a tipped vial is still open. A smaller timestep does not remove it, and a stiffer bench still leaves it deeper than 1.5 mm. Failed-place labels stay tied to the current wall shape.
+## Run it yourself
 
-Liquid, powder, pipetting, uncapping, and a trained policy are outside the current work.
-
-## More
-
-- [Experiments](docs/EXPERIMENTS.md): each run, with the question, the held settings, the result, the discussion, and the limit.
-- [Research notes](docs/RESEARCH.md): every scene number, marked sourced, borrowed, assumed, or simulated.
-- [Research log](docs/RESEARCH_LOG.md): dated decisions and the history of the runs.
-- [Measurement sheet](docs/MEASUREMENT_SHEET.md): the numbers to measure on the real bench before a sim-to-real comparison.
-- [Plan](docs/PLAN.md): the current scope and what is left.
-
-## Regenerate the media
-
-To save the bench, wide, room, and top views to `artifacts/`:
+You need Python 3.11 or newer.
 
 ```bash
-.venv/bin/python scripts/render_scene.py
+git clone https://github.com/dara-miao/labware-robotics.git
+cd labware-robotics
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/python scripts/run_pick.py
 ```
 
-To record the demo again, with `ffmpeg` installed:
+The last command runs the nominal pick and prints `seated: True`.
+
+To watch it, start the inspector and open [http://127.0.0.1:8765](http://127.0.0.1:8765) on the same computer:
+
+```bash
+.venv/bin/python scripts/inspect_app.py
+```
+
+If port 8765 is already in use, pick another one and open that address instead:
+
+```bash
+INSPECT_PORT=8766 .venv/bin/python scripts/inspect_app.py
+```
+
+Press play to run the pick. Pose error shifts the grasp and place targets by up to 5 mm. Funnel nest switches to the holder with the wider mouth. Randomize changes the scene for the next run.
+
+On macOS, the same scene opens in the MuJoCo viewer with `.venv/bin/mjpython scripts/view.py`. Its keys are `1` contact, `2` success check, `3` failure label, `4` sim to real, `P` start pick-and-place, `F` funnel nest, `N` 2 mm pose noise, `D` randomize, and `R` reset.
+
+| Command | What it does |
+| --- | --- |
+| `.venv/bin/python scripts/run_trials.py` | The seven place offsets, with the label and deepest contact |
+| `.venv/bin/python scripts/run_checks.py` | The rack and holder openings, and the nominal contacts |
+| `.venv/bin/python scripts/run_sweep.py` | The assumed-number sweep |
+| `.venv/bin/python scripts/run_experiments.py` | Experiments 1, 4 to 7, and 10 to 18 |
+| `.venv/bin/python scripts/run_contact_checks.py` | Experiments 19 to 24 |
+| `.venv/bin/python -m pytest` | The test suite |
+
+To save still images of the scene to `artifacts/`, run `scripts/render_scene.py`. To record the demo again, with `ffmpeg` installed:
 
 ```bash
 .venv/bin/python scripts/record_demo.py
 ffmpeg -framerate 24 -i artifacts/demo_frames/frame_%04d.png -c:v libx264 -pix_fmt yuv420p -crf 20 -movflags +faststart docs/demo.mp4
-ffmpeg -framerate 24 -i artifacts/demo_frames/frame_%04d.png -vf "fps=12,scale=640:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=128[p];[s1][p]paletteuse=dither=bayer" docs/demo.gif
+ffmpeg -i docs/demo.mp4 -vf "fps=12,scale=640:-1:flags=lanczos" -c:v libwebp_anim -quality 70 -compression_level 6 -loop 0 docs/demo.webp
 ```
 
-Both scripts need an OpenGL context. On a Linux machine with no display, set `MUJOCO_GL=egl`.
+Rendering needs an OpenGL context. On a Linux machine with no display, set `MUJOCO_GL=egl`.
 
-## Scene
+## More
 
-- Arm: SO-101 follower from [TheRobotStudio/SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100), Apache 2.0, stored under `models/so101`.
-- Vial: 4 mL, 15 mm outer diameter, 45 mm capped height.
-- Rack and holder: open wells. The drawn walls and floors collide.
-- Bench: a light lab table with white cabinets, a backsplash, a vinyl floor, walls, a window, a shelf, and a hood. The contact surface is an invisible plane at the table top. Reagent bottles, a wash bottle, a flask, a tip box, a well plate, a tray, a pipette, a notebook, and the arm cable sit off the pick path. They are drawn only, and they do not collide.
-- Grasp: the jaw meshes are drawn. Contact uses two pads of 4 mm radius on the jaws.
+- [Experiments](docs/EXPERIMENTS.md): the full write-up of every run
+- [Research notes](docs/RESEARCH.md): the source and status of every number
+- [Research log](docs/RESEARCH_LOG.md): dated decisions and run history
+- [Measurement sheet](docs/MEASUREMENT_SHEET.md): what to measure on the real bench
+- [Plan](docs/PLAN.md): current scope and next steps
 
-Code for the grasp, the scripted motion, the trial labels, the collision check, and the sweep is in `vial_bench/`. The scene file is `models/scene.xml`.
+The simulation code is in `vial_bench/`, and the scene is `models/scene.xml`.
 
 ## License
 
-The code in this repository is MIT. The SO-101 model files keep their Apache 2.0 license.
+The code is MIT. The SO-101 model files in `models/so101` keep their Apache 2.0 license.
