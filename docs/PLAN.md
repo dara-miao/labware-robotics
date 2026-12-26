@@ -6,9 +6,9 @@ Build the simulation first.
 
 The project is labware robotics. The first scene is an SO-101 at a lab table. The task is to pick a capped vial from a rack and seat it in a holder. Seated means the vial is in the hole, upright, and still there after release.
 
-## Later
+## Next
 
-Repeat the same task on a real SO-101: same vial, rack, and holder, then compare the real failures with the simulated ones.
+Repeat the same task on the real SO-101, which is on hand: same vial, rack, and holder, then compare the real failures with the simulated ones.
 
 ## Milestones
 
@@ -27,4 +27,4 @@ Repeat the same task on a real SO-101: same vial, rack, and holder, then compare
 
 ## Left for later
 
-Liquid, powder, pipetting, uncapping, a trained policy, and the real SO-101 runs.
+Liquid, powder, pipetting, uncapping, and a trained policy.
